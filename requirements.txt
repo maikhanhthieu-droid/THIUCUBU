@@ -1,8 +1,9 @@
 --find-links packages
 vnai==2.4.8
 vnstock==4.0.2
-# vnstock 4.0.2 imports MPlot from the legacy package.  Newer ezchart
-# releases removed that import path and break VCI explorer loading on CI.
+# vnstock 4.0.2 requires vnstock_ezchart and imports MPlot at import time.
+# The PyPI project is quarantined since 2026-11-10, so a minimal shim wheel is
+# vendored in packages/ (rebuild: python scripts/build_vnstock_ezchart_shim.py).
 vnstock_ezchart==0.0.3
 vietfin==0.2.0
 pydantic-settings>=2.0.0,<3.0.0

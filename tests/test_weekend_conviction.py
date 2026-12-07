@@ -62,7 +62,22 @@ def packet(symbol: str) -> dict:
     }
 
 
+def neutral_market_context() -> tuple[dict, dict]:
+    """Isolate tests from the live data/market_systemic_state.json snapshot."""
+    return (
+        {
+            "state": "NEUTRAL",
+            "risk_score": 30,
+            "min_score_adjustment": 0,
+            "position_size_multiplier": 1.0,
+            "hard_lock_new_accumulation": False,
+        },
+        {},
+    )
+
+
 def test_weekend_selects_at_most_two_convictions(monkeypatch) -> None:
+    monkeypatch.setattr(weekend, "load_weekend_market_context", neutral_market_context)
     monkeypatch.setattr(weekend, "valuation_score", lambda packet, sector: (90, 30.0, 30.0))
     monkeypatch.setattr(weekend, "quality_score", lambda packet: 90)
     monkeypatch.setattr(weekend, "technical_score", lambda packet: 90)
@@ -82,6 +97,7 @@ def test_weekend_selects_at_most_two_convictions(monkeypatch) -> None:
 
 
 def test_stale_price_data_cannot_be_selected(monkeypatch) -> None:
+    monkeypatch.setattr(weekend, "load_weekend_market_context", neutral_market_context)
     monkeypatch.setattr(weekend, "valuation_score", lambda packet, sector: (95, 35.0, 35.0))
     monkeypatch.setattr(weekend, "quality_score", lambda packet: 95)
     monkeypatch.setattr(weekend, "technical_score", lambda packet: 95)
@@ -97,6 +113,7 @@ def test_stale_price_data_cannot_be_selected(monkeypatch) -> None:
 
 
 def test_multi_timeframe_distribution_cannot_be_weekend_conviction(monkeypatch) -> None:
+    monkeypatch.setattr(weekend, "load_weekend_market_context", neutral_market_context)
     monkeypatch.setattr(weekend, "valuation_score", lambda packet, sector: (95, 35.0, 35.0))
     monkeypatch.setattr(weekend, "quality_score", lambda packet: 95)
     monkeypatch.setattr(weekend, "technical_score", lambda packet: 95)
