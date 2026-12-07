@@ -2,28 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20260924192335-269fb326",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-09-24T19:23:35+07:00",
-      "updated_at": "2026-09-24T19:23:35+07:00"
-    },
-    {
-      "run_id": "20260924192335-269fb326",
-      "mode": "eod",
-      "status": "success",
-      "finished_at": "2026-09-24T19:43:32+07:00",
-      "success_count": 211,
-      "failed_count": 1,
-      "failed_symbols": [
-        "SCO"
-      ],
-      "elapsed_sec": 1197.0,
-      "telegram_sent": true,
-      "updated_at": "2026-09-24T19:43:32+07:00"
-    },
-    {
       "run_id": "20261023191556-54b80c9c",
       "mode": "auto",
       "trigger": "schedule",
@@ -1062,7 +1040,32 @@
       "status": "started",
       "started_at": "2026-11-10T00:25:54+07:00",
       "updated_at": "2026-11-10T00:25:54+07:00"
+    },
+    {
+      "run_id": "20261207222032-45bade45",
+      "mode": "morning_focus",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-07T22:20:32+07:00",
+      "updated_at": "2026-12-07T22:20:32+07:00"
+    },
+    {
+      "run_id": "20261207222032-45bade45",
+      "mode": "morning_focus",
+      "status": "success",
+      "finished_at": "2026-12-07T22:27:13+07:00",
+      "success_count": 70,
+      "failed_count": 0,
+      "failed_symbols": [],
+      "elapsed_sec": 400.4,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 382.23,
+        "metrics_sec": 9.71,
+        "save_sec": 0.19
+      },
+      "updated_at": "2026-12-07T22:27:13+07:00"
     }
   ],
-  "last_updated": "2026-11-10T00:25:54+07:00"
+  "last_updated": "2026-12-07T22:27:13+07:00"
 }
