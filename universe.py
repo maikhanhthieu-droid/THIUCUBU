@@ -14,6 +14,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+import pandas as pd
+
+import fetcher
 import scan
 
 
@@ -52,15 +55,39 @@ def _fresh(updated_at: Any, days: int = 7) -> bool:
         return False
 
 
-def _listing_frame(source: str) -> Any:
-    """Call explorer implementations directly.
+def _ssi_listing_frame() -> pd.DataFrame:
+    """Fetch full 3-exchange Vietnamese equity listing directly from SSI iBoard (zero vnstock dependency)."""
+    client = fetcher.get_http_client()
+    rows: list[dict[str, str]] = []
+    for exchange in ("hose", "hnx", "upcom"):
+        url = f"https://iboard-query.ssi.com.vn/stock/exchange/{exchange}"
+        resp = client.get(url, headers=fetcher.SSI_HEADERS)
+        resp.raise_for_status()
+        payload = resp.json()
+        items = payload.get("data") if isinstance(payload, dict) else []
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            stock_type = str(item.get("stockType") or "s").lower()
+            if stock_type and stock_type not in {"s", "stock"}:
+                continue
+            sym = str(item.get("stockSymbol") or item.get("symbol") or "").strip().upper()
+            if SYMBOL_RE.fullmatch(sym):
+                rows.append({"symbol": sym, "exchange": exchange.upper()})
+    return pd.DataFrame(rows)
 
-    vnstock 4.0.2's public ``Listing(source=...)`` wrapper can have an empty
-    provider registry even though the bundled KBS/VCI explorers are healthy.
-    Direct imports also keep the fallback deterministic when one upstream is
-    unavailable.
+
+def _listing_frame(source: str) -> Any:
+    """Call explorer or direct HTTP listing implementations.
+
+    vnstock 4.0.2's VCI listing endpoint is broken after upstream deprecation;
+    SSI direct HTTP provides a fast 3-exchange bulk fallback (~1,520 equities).
     """
 
+    if source == "SSI":
+        return _ssi_listing_frame()
     if source == "KBS":
         from vnstock.explorer.kbs.listing import Listing
     elif source == "VCI":
@@ -71,7 +98,7 @@ def _listing_frame(source: str) -> Any:
 
 
 def discover_symbols() -> list[str]:
-    for source in ("KBS", "VCI"):
+    for source in ("KBS", "VCI", "SSI"):
         try:
             frame = _listing_frame(source)
             if frame is not None and "symbol" in frame.columns:

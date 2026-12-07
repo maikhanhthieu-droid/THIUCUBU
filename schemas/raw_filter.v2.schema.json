@@ -19,6 +19,7 @@
     "portfolio_risk": {"type": "object"},
     "strict_acceleration_picks": {"type": "array"},
     "macro_shocks": {"type": "object"},
+    "broker_flow_summary": {"type": "object"},
     "quality": {"type": "object"},
     "facts": {
       "type": "array",
@@ -41,6 +42,8 @@
           "technical_watch": {"type": "object"},
           "early_accumulation": {"type": "object"},
           "breakout_acceleration": {"type": "object"},
+          "institutional_audit": {"type": "object"},
+          "broker_flow": {"type": "object"},
           "market_context": {"type": "object"},
           "weekly": {"type": "object"},
           "volume": {"type": "object"},

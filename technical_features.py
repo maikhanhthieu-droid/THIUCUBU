@@ -1811,3 +1811,248 @@ def analyze_breakout_acceleration(
         "signals": signals[:6],
         "gates": gates,
     }
+
+
+def _supertrend(frame: pd.DataFrame, period: int = 10, multiplier: float = 3.0) -> tuple[bool, float]:
+    """Compute TradingView-standard Supertrend direction and active trailing band."""
+    atr = _atr(frame, period).to_numpy(dtype=float)
+    high = frame["high"].to_numpy(dtype=float)
+    low = frame["low"].to_numpy(dtype=float)
+    close = frame["close"].to_numpy(dtype=float)
+    n = len(close)
+    if n < period + 2:
+        return False, float(close[-1]) if n else 0.0
+
+    hl2 = (high + low) / 2.0
+    basic_upper = hl2 + multiplier * atr
+    basic_lower = hl2 - multiplier * atr
+    final_upper = np.copy(basic_upper)
+    final_lower = np.copy(basic_lower)
+    bull = True
+
+    for i in range(1, n):
+        if not (np.isfinite(basic_upper[i]) and np.isfinite(basic_lower[i])):
+            continue
+        if basic_upper[i] < final_upper[i - 1] or close[i - 1] > final_upper[i - 1]:
+            final_upper[i] = basic_upper[i]
+        else:
+            final_upper[i] = final_upper[i - 1]
+
+        if basic_lower[i] > final_lower[i - 1] or close[i - 1] < final_lower[i - 1]:
+            final_lower[i] = basic_lower[i]
+        else:
+            final_lower[i] = final_lower[i - 1]
+
+        if bull and close[i] < final_lower[i]:
+            bull = False
+        elif not bull and close[i] > final_upper[i]:
+            bull = True
+
+    level = float(final_lower[-1] if bull else final_upper[-1])
+    return bull, round(level, 2)
+
+
+def _kaufman_efficiency_ratio(close: pd.Series, period: int = 14) -> float:
+    """Measure directional trend cleanliness vs whipsaw noise (0.0 noisy .. 1.0 clean)."""
+    if len(close) <= period:
+        return 0.0
+    tail = pd.to_numeric(close.tail(period + 1), errors="coerce").dropna().to_numpy(dtype=float)
+    if len(tail) <= period:
+        return 0.0
+    net_move = abs(float(tail[-1] - tail[0]))
+    path_move = float(np.sum(np.abs(np.diff(tail))))
+    if path_move <= 1e-9:
+        return 0.0
+    return round(float(np.clip(net_move / path_move, 0.0, 1.0)), 3)
+
+
+def analyze_institutional_strictness(
+    df: pd.DataFrame | None,
+    result: Any | None = None,
+    *,
+    accel: Mapping[str, Any] | None = None,
+    weekly: Mapping[str, Any] | None = None,
+    rs: Mapping[str, Any] | None = None,
+    trade: Mapping[str, Any] | None = None,
+    broker_flow: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """8-pillar institutional audit to enforce stricter scoring and eliminate false setups."""
+    empty: dict[str, Any] = {
+        "evaluated": False,
+        "vwap_20": None,
+        "vwap_55": None,
+        "above_vwap_20": False,
+        "above_vwap_55": False,
+        "vwap_20_dist_pct": 0.0,
+        "distribution_days_25d": 0,
+        "vdu_bars_10d": 0,
+        "ud_vol_ratio_20d": 1.0,
+        "supertrend_bull": False,
+        "supertrend_level": None,
+        "efficiency_ratio_14": 0.0,
+        "extension_ema20_pct": 0.0,
+        "climax_exhaustion": False,
+        "median_turnover_20d_bn": 0.0,
+        "illiquid_flag": False,
+        "admin_warning": False,
+        "pillars": {},
+        "pillars_passed": 0,
+        "pillars_total": 8,
+        "badges": [],
+        "warnings": [],
+    }
+    frame = _prepare(df)
+    if frame is None or len(frame) < 55:
+        return empty
+
+    close = frame["close"]
+    high = frame["high"]
+    low = frame["low"]
+    open_s = frame["open"]
+    volume = frame["volume"]
+    close_now = max(_safe(close.iloc[-1]), 1e-9)
+    symbol = str(getattr(result, "symbol", "") or "").upper()
+    is_index = symbol in {"VNINDEX", "^VNINDEX", "VN-INDEX", "VN30", "HNX30"} or getattr(result, "sector", "") == "Index"
+
+    # 1. Rolling Institutional VWAP (20D & 55D)
+    tp = (high + low + close) / 3.0
+    pv = tp * volume
+    vol20_sum = max(_safe(volume.tail(20).sum()), 1.0)
+    vol55_sum = max(_safe(volume.tail(55).sum()), 1.0)
+    vwap_20 = round(_safe(pv.tail(20).sum()) / vol20_sum, 2)
+    vwap_55 = round(_safe(pv.tail(55).sum()) / vol55_sum, 2)
+    above_vwap_20 = bool(close_now >= vwap_20 * 0.998)
+    above_vwap_55 = bool(close_now >= vwap_55 * 0.995)
+    vwap_20_dist_pct = round((close_now / max(vwap_20, 1e-9) - 1.0) * 100.0, 2)
+
+    # 2. O'Neil Institutional Distribution Days (last 25 sessions)
+    vol_avg20_s = volume.rolling(20).mean().bfill()
+    ret_s = close.pct_change().fillna(0.0)
+    prev_vol_s = volume.shift(1).fillna(volume)
+    spread_s = (high - low).replace(0, np.nan)
+    close_pos_s = ((close - low) / spread_s).fillna(0.5)
+
+    classic_dist = (ret_s <= -0.004) & (volume > prev_vol_s) & (volume >= vol_avg20_s * 0.90)
+    stall_dist = (volume >= vol_avg20_s * 1.45) & (close_pos_s <= 0.35) & (ret_s <= 0.004)
+    dist_days_25d = int((classic_dist | stall_dist).tail(25).sum())
+
+    # 3. Volume Dry-Up (VDU 10D) & Up/Down Volume Ratio (20D)
+    atr14_s = _atr(frame, 14)
+    vdu_mask = (volume <= vol_avg20_s * 0.60) & ((high - low) <= atr14_s * 0.85)
+    vdu_bars_10d = int(vdu_mask.tail(10).sum())
+
+    tail20_ret = ret_s.tail(20)
+    tail20_vol = volume.tail(20)
+    up_vol_20 = _safe(tail20_vol[tail20_ret > 0].sum(), 0.0)
+    dn_vol_20 = _safe(tail20_vol[tail20_ret < 0].sum(), 0.0)
+    ud_vol_ratio_20d = round(min(9.99, up_vol_20 / max(dn_vol_20, 1.0)) if up_vol_20 > 0 else 0.0, 2)
+
+    # 4. Supertrend (10, 3.0) & Kaufman Efficiency Ratio (14)
+    supertrend_bull, supertrend_level = _supertrend(frame, 10, 3.0)
+    ker_14 = _kaufman_efficiency_ratio(close, 14)
+
+    # 5. Over-extension & Climax Exhaustion + 20D Median Turnover (Billion VND)
+    ema20_now = max(_safe(close.ewm(span=20, adjust=False).mean().iloc[-1], close_now), 1e-9)
+    extension_ema20_pct = round((close_now / ema20_now - 1.0) * 100.0, 2)
+    vol_avg20_now = max(_safe(vol_avg20_s.iloc[-1]), 1.0)
+    vol_ratio_now = _safe(volume.iloc[-1]) / vol_avg20_now
+    rsi_now = _safe(_rsi(close, 14).iloc[-1], 50.0)
+    bar_range = max(_safe(high.iloc[-1]) - _safe(low.iloc[-1]), 1e-9)
+    upper_wick = (_safe(high.iloc[-1]) - max(_safe(open_s.iloc[-1]), close_now)) / bar_range
+    climax_exhaustion = bool(
+        extension_ema20_pct >= 11.5
+        and (vol_ratio_now >= 2.2 or rsi_now >= 78.0)
+        and (upper_wick >= 0.35 or close_now < _safe(open_s.iloc[-1]))
+    )
+
+    unit_divisor = 1e9 if close_now >= 1000.0 else 1e6
+    turnover_20d = (close.tail(20) * volume.tail(20)) / unit_divisor
+    median_turnover_bn = round(_safe(turnover_20d.median(), 0.0), 2)
+    illiquid_flag = bool(not is_index and median_turnover_bn < 2.0)
+
+    # 6. Optional Broker Microstructure & Exchange Status
+    bf = dict(broker_flow or {})
+    admin_status = str(bf.get("admin_status") or "NRM").upper()
+    admin_warning = bool(bf.get("perma_halt") or (admin_status and admin_status not in {"NRM", "NORMAL", "NONE"}))
+
+    acc = dict(accel or {})
+    wk = dict(weekly or {})
+    rs_d = dict(rs or {})
+    cmf_20 = _safe(acc.get("cmf_20"), 0.0)
+    strict_gates = int(acc.get("strict_gates_passed") or 0)
+    rs_score = int(rs_d.get("rs_score") or 50)
+    weekly_ok = bool(wk.get("weekly_uptrend") or wk.get("weekly_above_ema13"))
+
+    pillars = {
+        "vwap_structure": bool(above_vwap_20 and above_vwap_55),
+        "low_distribution": bool(dist_days_25d <= 3),
+        "clean_trend_ker": bool(ker_14 >= 0.24 and supertrend_bull),
+        "demand_dominance": bool(ud_vol_ratio_20d >= 1.10 and cmf_20 >= 0.02),
+        "supply_exhaustion_or_coil": bool(vdu_bars_10d >= 1 or strict_gates >= 4),
+        "non_extended": bool(-3.5 <= extension_ema20_pct <= 9.5 and not climax_exhaustion),
+        "institutional_liquidity": bool(is_index or median_turnover_bn >= 4.5),
+        "weekly_rs_leadership": bool(weekly_ok and rs_score >= 55),
+    }
+    pillars_passed = sum(1 for ok in pillars.values() if ok)
+
+    badges: list[str] = []
+    warnings: list[str] = []
+    if above_vwap_20 and above_vwap_55:
+        badges.append(f"Trên VWAP20/55 ({vwap_20_dist_pct:+.1f}%)")
+    elif not above_vwap_20:
+        warnings.append(f"Dưới VWAP20 ({vwap_20_dist_pct:+.1f}%)")
+
+    if dist_days_25d >= 5:
+        warnings.append(f"Phân phối dày ({dist_days_25d}/25P)")
+    elif dist_days_25d == 4:
+        warnings.append("4 phiên phân phối/25P")
+    elif dist_days_25d <= 1:
+        badges.append(f"Sạch phân phối ({dist_days_25d}/25P)")
+
+    if vdu_bars_10d >= 2:
+        badges.append(f"Cạn cung VDU ({vdu_bars_10d}/10P)")
+    if ud_vol_ratio_20d >= 1.35:
+        badges.append(f"Vol Tăng/Giảm {ud_vol_ratio_20d:.2f}x")
+    elif ud_vol_ratio_20d < 0.80:
+        warnings.append(f"Vol bán lấn át ({ud_vol_ratio_20d:.2f}x)")
+
+    if supertrend_bull and ker_14 >= 0.35:
+        badges.append(f"Supertrend↑ · KER {ker_14:.2f}")
+    elif ker_14 < 0.20:
+        warnings.append(f"Nhiễu co giật (KER {ker_14:.2f})")
+
+    if climax_exhaustion:
+        warnings.append(f"Cao trào quá mua (+{extension_ema20_pct:.1f}% EMA20)")
+    elif extension_ema20_pct > 10.0:
+        warnings.append(f"Kéo xa EMA20 (+{extension_ema20_pct:.1f}%)")
+
+    if illiquid_flag:
+        warnings.append(f"Thanh khoản mỏng ({median_turnover_bn:.1f} tỷ/P)")
+    if admin_warning:
+        warnings.append(f"Diện cảnh báo sàn ({admin_status})")
+
+    _ = trade
+    return {
+        "evaluated": True,
+        "vwap_20": vwap_20,
+        "vwap_55": vwap_55,
+        "above_vwap_20": above_vwap_20,
+        "above_vwap_55": above_vwap_55,
+        "vwap_20_dist_pct": vwap_20_dist_pct,
+        "distribution_days_25d": dist_days_25d,
+        "vdu_bars_10d": vdu_bars_10d,
+        "ud_vol_ratio_20d": ud_vol_ratio_20d,
+        "supertrend_bull": supertrend_bull,
+        "supertrend_level": supertrend_level,
+        "efficiency_ratio_14": ker_14,
+        "extension_ema20_pct": extension_ema20_pct,
+        "climax_exhaustion": climax_exhaustion,
+        "median_turnover_20d_bn": median_turnover_bn,
+        "illiquid_flag": illiquid_flag,
+        "admin_warning": admin_warning,
+        "pillars": pillars,
+        "pillars_passed": pillars_passed,
+        "pillars_total": 8,
+        "badges": badges[:5],
+        "warnings": warnings[:5],
+    }

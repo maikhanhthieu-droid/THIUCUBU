@@ -160,11 +160,100 @@ def primary_stream_map(streams: Mapping[str, list[Any]]) -> dict[str, str]:
     }
 
 
+def classify_substreams(
+    streams: Mapping[str, list[Any]],
+    metrics: Mapping[str, Mapping[str, Any]],
+    watch_items: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, list[Any]]:
+    """Split the 5 top-level streams into unambiguous action sub-lanes.
+
+    Separates Swing Breakouts (2A) from Base Accumulation (2B) and Gate-Blocked
+    setups (2C), Portfolio Urgent Sells (1A) from Add-More (1B) and Hold (1C),
+    and Healthy Retests (5A) from Confirmed/Watch Failed Breaks (5B).
+    """
+    watches = watch_items or {}
+    sub: dict[str, list[Any]] = {
+        "portfolio_sell_alert": [],
+        "portfolio_buy_more": [],
+        "portfolio_hold": [],
+        "opportunity_swing_breakout": [],
+        "opportunity_accumulate_base": [],
+        "opportunity_gate_watch": [],
+        "technical_bottom_watch": [],
+        "technical_top_risk": [],
+        "structure_healthy_retest": [],
+        "structure_failed_break": [],
+    }
+
+    for row in streams.get(PORTFOLIO, []):
+        sym = str(getattr(row, "symbol", "")).upper()
+        w_cfg = watches.get(sym, {}) if isinstance(watches.get(sym), Mapping) else {}
+        sell_th = int(w_cfg.get("sell_score", 45) or 45)
+        buy_th = int(w_cfg.get("buy_more_score", 78) or 78)
+        m = _metric(metrics, sym)
+        adv = _advanced(row, metrics)
+        st = _structure(row, metrics)
+        b_state = str((st.get("breakout") or {}).get("state") or getattr(row, "breakout_state", ""))
+        m_state = str(st.get("overall_state") or getattr(row, "market_state", ""))
+        t_state = str((m.get("trade") or {}).get("trailing_state") or "SAFE")
+        if (
+            getattr(row, "failed_break", False)
+            or b_state in {"FAILED_BREAK_CONFIRMED", "FAILED_BREAK_WATCH"}
+            or m_state == "DISTRIBUTION"
+            or int(getattr(row, "win_score", 0)) < sell_th
+            or t_state == "BROKEN"
+        ):
+            sub["portfolio_sell_alert"].append(row)
+        elif adv >= buy_th and not getattr(row, "failed_break", False):
+            sub["portfolio_buy_more"].append(row)
+        else:
+            sub["portfolio_hold"].append(row)
+
+    for row in streams.get(OPPORTUNITY, []):
+        sym = str(getattr(row, "symbol", "")).upper()
+        m = _metric(metrics, sym)
+        gate = m.get("gate") if isinstance(m.get("gate"), Mapping) else {}
+        accel = m.get("breakout_acceleration") if isinstance(m.get("breakout_acceleration"), Mapping) else {}
+        gate_blocked = bool(gate and gate.get("allowed") is False)
+        trade_sc = int(getattr(row, "trade_score", 0) or 0)
+        pos_sc = int(getattr(row, "position_score", 0) or 0)
+        is_swing = bool(
+            accel.get("strict_conviction")
+            or (getattr(row, "near_break", False) and trade_sc >= pos_sc - 2 and trade_sc >= 75)
+        )
+        if gate_blocked:
+            sub["opportunity_gate_watch"].append(row)
+        elif is_swing:
+            sub["opportunity_swing_breakout"].append(row)
+        else:
+            sub["opportunity_accumulate_base"].append(row)
+
+    for row in streams.get(TECHNICAL, []):
+        sym = str(getattr(row, "symbol", "")).upper()
+        tech = _metric(metrics, sym).get("technical_watch") or {}
+        if tech.get("risk_watch") and tech.get("risk_dominant", True):
+            sub["technical_top_risk"].append(row)
+        else:
+            sub["technical_bottom_watch"].append(row)
+
+    for row in streams.get(STRUCTURE, []):
+        sym = str(getattr(row, "symbol", "")).upper()
+        st = _structure(row, metrics)
+        b_state = str((st.get("breakout") or {}).get("state") or getattr(row, "breakout_state", ""))
+        if getattr(row, "failed_break", False) or b_state in {"FAILED_BREAK_CONFIRMED", "FAILED_BREAK_WATCH"}:
+            sub["structure_failed_break"].append(row)
+        else:
+            sub["structure_healthy_retest"].append(row)
+
+    return sub
+
+
 def serialize_streams(
     streams: Mapping[str, list[Any]],
     metrics: Mapping[str, Mapping[str, Any]],
     *,
     portfolio_symbols: list[str] | None = None,
+    watch_items: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Return a stable machine-readable view for downstream projects."""
 
@@ -200,8 +289,14 @@ def serialize_streams(
                 if normalized not in seen:
                     rows.append({"symbol": normalized, "rank_score": None, "data_status": "NO_DATA"})
         payload[stream] = rows
+    sub = classify_substreams(streams, metrics, watch_items)
+    serialized_sub = {
+        lane: [str(getattr(r, "symbol", "")).upper() for r in lane_rows]
+        for lane, lane_rows in sub.items()
+    }
     return {
         "schema_version": "thieucubu.five_streams.v1",
         "display_order": list(DISPLAY_ORDER),
         "streams": payload,
+        "sub_streams": serialized_sub,
     }

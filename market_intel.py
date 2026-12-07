@@ -481,7 +481,15 @@ def position_size(rr: Any, score: int, regime: str) -> str:
     return "NHO / THEO DOI (~2% danh muc)"
 
 
-def advanced_signal(symbol: str, df: pd.DataFrame | None, result: scan.ScanResult, df_index: pd.DataFrame | None, regime: dict[str, Any]) -> dict[str, Any]:
+def advanced_signal(
+    symbol: str,
+    df: pd.DataFrame | None,
+    result: scan.ScanResult,
+    df_index: pd.DataFrame | None,
+    regime: dict[str, Any],
+    *,
+    broker_flow: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     name = str(regime.get("regime", "UNKNOWN"))
     weekly = weekly_trend(df)
     volume = volume_patterns(df)
@@ -534,6 +542,38 @@ def advanced_signal(symbol: str, df: pd.DataFrame | None, result: scan.ScanResul
     elif safe_float(breakout_acceleration.get("cmf_20"), 0.0) <= -0.12:
         adv = max(0, adv - 4)
 
+    is_index = symbol.upper() in {"VNINDEX", "^VNINDEX", "VN-INDEX", "VN30", "HNX30"} or result.sector == "Index"
+    institutional_audit = technical_features.analyze_institutional_strictness(
+        df,
+        result,
+        accel=breakout_acceleration,
+        weekly=weekly,
+        rs=rs,
+        trade=trade,
+        broker_flow=broker_flow,
+    )
+    if not is_index and institutional_audit.get("evaluated"):
+        strict_audit_outcome = scoring.audit_strict_score(
+            adv,
+            institutional_audit,
+            strict_conviction=bool(breakout_acceleration.get("strict_conviction")),
+            risk_reward=trade.get("risk_reward"),
+            broker_flow=broker_flow,
+        )
+        adv = int(strict_audit_outcome["final_score"])
+        institutional_audit["score_audit"] = strict_audit_outcome
+    else:
+        institutional_audit["score_audit"] = {
+            "raw_score": adv,
+            "final_score": adv,
+            "net_adjustment": 0,
+            "ceiling": scoring.MAX_SCORE,
+            "cap_reason": None,
+            "penalties": [],
+            "bonuses": [],
+            "verdict": "INDEX_OR_SHORT_HISTORY",
+        }
+
     if result.failed_break:
         adv = min(adv, 38)
     elif structure.breakout.state == "FAILED_BREAK_WATCH":
@@ -559,16 +599,31 @@ def advanced_signal(symbol: str, df: pd.DataFrame | None, result: scan.ScanResul
         "technical_watch": technical_watch,
         "early_accumulation": early_accumulation,
         "breakout_acceleration": breakout_acceleration,
+        "institutional_audit": institutional_audit,
+        "broker_flow": dict(broker_flow) if isinstance(broker_flow, Mapping) else {},
         "data_quality_detail": data_quality_detail,
     }
 
 
-def build_market_metrics(results: dict[str, scan.ScanResult], history_store: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+def build_market_metrics(
+    results: dict[str, scan.ScanResult],
+    history_store: dict[str, Any],
+    *,
+    broker_flows: Mapping[str, Mapping[str, Any]] | None = None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     df_index = frame_from_history(history_store, "VNINDEX")
     regime = market_regime(df_index)
     metrics = {}
+    flows = broker_flows or {}
     for symbol, result in results.items():
-        metrics[symbol] = advanced_signal(symbol, frame_from_history(history_store, symbol), result, df_index, regime)
+        metrics[symbol] = advanced_signal(
+            symbol,
+            frame_from_history(history_store, symbol),
+            result,
+            df_index,
+            regime,
+            broker_flow=flows.get(symbol.upper()),
+        )
     return metrics, regime
 
 
@@ -809,8 +864,15 @@ def fmt_num(value: Any) -> str:
 
 def format_regime(regime: dict[str, Any] | None) -> str:
     if not regime:
-        return "*MARKET REGIME*\nChua co du lieu VNINDEX."
-    return f"*MARKET REGIME* `{regime.get('regime', 'UNKNOWN')}` | risk x{safe_float(regime.get('risk_multiplier'), 0.5):.1f} | EMA50 {'tren' if regime.get('above_ema50') else 'duoi'} | EMA200 {'tren' if regime.get('above_ema200') else 'duoi'} | {int(regime.get('days_above_50_of_20', 0))}/20 ngay tren EMA50"
+        return "*CHẾ ĐỘ THỊ TRƯỜNG*\nChưa có dữ liệu VNINDEX."
+    reg_name = str(regime.get("regime", "UNKNOWN")).upper()
+    reg_icon = {"BULL": "🟢", "RECOVERY": "🟡", "CHOPPY": "🟠", "BEAR": "🔴"}.get(reg_name, "⚪")
+    return (
+        f"{reg_icon} *MARKET REGIME* `{reg_name}` | Hệ số rủi ro x{safe_float(regime.get('risk_multiplier'), 0.5):.1f} | "
+        f"EMA50 {'trên' if regime.get('above_ema50') else 'dưới'} | "
+        f"EMA200 {'trên' if regime.get('above_ema200') else 'dưới'} | "
+        f"{int(regime.get('days_above_50_of_20', 0))}/20 phiên giữ trên EMA50"
+    )
 
 
 def format_advanced_lines(metrics: dict[str, Any] | None) -> list[str]:
@@ -828,35 +890,41 @@ def format_advanced_lines(metrics: dict[str, Any] | None) -> list[str]:
     technical_watch = metrics.get("technical_watch", {})
     early_accumulation = metrics.get("early_accumulation", {})
     accel = metrics.get("breakout_acceleration", {}) if isinstance(metrics.get("breakout_acceleration"), Mapping) else {}
+    inst = metrics.get("institutional_audit", {}) if isinstance(metrics.get("institutional_audit"), Mapping) else {}
+    bf = metrics.get("broker_flow", {}) if isinstance(metrics.get("broker_flow"), Mapping) else {}
+
     rr_text = f"{fmt_num(trade.get('risk_reward'))}x" if trade.get("risk_reward") is not None else "n/a"
     adv = int(metrics.get("advanced_score", 0))
     grade = str(metrics.get("grade") or scoring.grade(adv))
-    line1 = f"Intel {grade} · {adv}/97 | RS {int(rs.get('rs_score', 50))} | Regime {regime.get('regime', 'UNKNOWN')} | SL {fmt_price(trade.get('stop_loss'))} | TP {fmt_price(trade.get('take_profit'))} | R/R {rr_text}"
+    line1 = (
+        f"▸ *Intel {grade} · {adv}/97* | RS {int(rs.get('rs_score', 50))} | "
+        f"Regime {regime.get('regime', 'UNKNOWN')} | SL {fmt_price(trade.get('stop_loss'))} | "
+        f"TP {fmt_price(trade.get('take_profit'))} | R/R {rr_text}"
+    )
     if trade.get("chandelier_stop") is not None:
         line1 += f" | Trail {fmt_price(trade.get('chandelier_stop'))}"
     flags: list[str] = []
     if weekly.get("weekly_uptrend"):
-        flags.append("weekly up")
+        flags.append("xu hướng tuần ↑")
     if volume.get("accumulation_ratio", 1.0) >= 1.3:
-        flags.append(f"tich luy {fmt_num(volume.get('accumulation_ratio'))}x")
+        flags.append(f"tích lũy {fmt_num(volume.get('accumulation_ratio'))}x")
     if volume.get("vol_contraction"):
-        flags.append("vol kiet")
+        flags.append("vol kiệt")
     if volume.get("vol_expansion_up"):
-        flags.append("vol bung len")
+        flags.append("vol bung tăng")
     if volume.get("churning"):
-        flags.append("churning")
+        flags.append("kéo xả churning")
     if vcp.get("vcp_contracting") and int(vcp.get("vcp_score", 0)) > 0:
-        flags.append(f"VCP co {int(vcp.get('vcp_score', 0))}d")
-    size_text = trade.get("position_size", "THEO DOI")
+        flags.append(f"VCP co {int(vcp.get('vcp_score', 0))}đ")
+    size_text = trade.get("position_size", "THEO DÕI")
     if gate and not gate.get("allowed", True):
-        size_text = f"CHUA MUA / THEO DOI ({gate.get('reason', 'loc tin hieu')})"
-    line2 = f"HT {fmt_price(levels.get('support'))} | KC {fmt_price(levels.get('resistance'))} | Size: {size_text}"
+        size_text = f"CHƯA MUA ({gate.get('reason', 'lọc tín hiệu')})"
+    line2 = f"▸ HT {fmt_price(levels.get('support'))} | KC {fmt_price(levels.get('resistance'))} | Tỷ trọng: {size_text}"
     if flags:
         line2 += " | " + ", ".join(flags[:4])
     phase_line = (
-        f"Cấu trúc đa khung {structure.get('label', 'N/A')} "
-        f"{int(structure.get('score') or 0)}/100 | "
-        f"Tin cậy {int(structure.get('confidence') or 0)}%"
+        f"▸ Đa khung {structure.get('label', 'N/A')} "
+        f"{int(structure.get('score') or 0)}/100 (tin cậy {int(structure.get('confidence') or 0)}%)"
     )
     breakout = structure.get("breakout", {}) if isinstance(structure, dict) else {}
     break_label = breakout.get("label")
@@ -865,20 +933,41 @@ def format_advanced_lines(metrics: dict[str, Any] | None) -> list[str]:
         if breakout.get("event_age_bars") is not None:
             phase_line += f" ({int(breakout['event_age_bars'])} phiên)"
     lines = [line1, phase_line, line2]
+
+    if inst and inst.get("evaluated"):
+        pillars_p = int(inst.get("pillars_passed") or 0)
+        pillars_t = int(inst.get("pillars_total") or 8)
+        dist_d = int(inst.get("distribution_days_25d") or 0)
+        ker_v = safe_float(inst.get("efficiency_ratio_14"), 0.0)
+        vwap_d = safe_float(inst.get("vwap_20_dist_pct"), 0.0)
+        score_aud = inst.get("score_audit") if isinstance(inst.get("score_audit"), Mapping) else {}
+        adj = int(score_aud.get("net_adjustment") or 0)
+        adj_txt = f" ({adj:+d}đ kiểm toán)" if adj != 0 else ""
+        cap_txt = f" · trần {score_aud['ceiling']}" if score_aud.get("cap_reason") and int(score_aud.get("ceiling") or 97) < 97 else ""
+        inst_notes = ", ".join((list(inst.get("warnings") or []) + list(inst.get("badges") or []))[:2])
+        note_suffix = f" | {inst_notes}" if inst_notes else ""
+        lines.append(
+            f"▸ Kiểm toán gắt *{pillars_p}/{pillars_t} trụ*{adj_txt}{cap_txt}: "
+            f"VWAP20 {vwap_d:+.1f}% · Phân phối {dist_d}/25P · KER {ker_v:.2f}{note_suffix}"
+        )
+
+    if bf and bf.get("has_live_orderflow"):
+        lines.append(f"▸ 🏦 SSI/TCBS: {bf.get('summary_vi')} ({bf.get('flow_verdict_label', 'Cân bằng')})")
+
     if accel and accel.get("tier") not in {None, "NONE"}:
         accel_signals = ", ".join(str(s) for s in accel.get("signals", [])[:3])
         cmf_text = f"CMF {safe_float(accel.get('cmf_20')):+.2f}" if accel.get("cmf_20") is not None else ""
         adx_text = f"ADX {safe_float(accel.get('adx_14')):.0f}" if accel.get("adx_14") is not None else ""
         meta_bits = [b for b in (adx_text, cmf_text, accel_signals) if b]
         lines.append(
-            f"Lọc gắt [{accel.get('tier')} {int(accel.get('acceleration_score') or 0)}/97 · "
+            f"▸ ⚡ Lọc gắt [{accel.get('tier')} {int(accel.get('acceleration_score') or 0)}/97 · "
             f"{int(accel.get('strict_gates_passed') or 0)}/{int(accel.get('strict_gates_total') or 6)} cổng]: "
             + " | ".join(meta_bits)
         )
     secondary_labels: list[str] = []
     if early_accumulation.get("eligible"):
         secondary_labels.append(
-            f"Early {early_accumulation.get('stage', 'E1')} {int(early_accumulation.get('score') or 0)}/97"
+            f"Gom sớm {early_accumulation.get('stage', 'E1')} {int(early_accumulation.get('score') or 0)}/97"
         )
     if technical_watch.get("watch"):
         pre_label = str(technical_watch.get("pre_label") or "NONE")
@@ -897,7 +986,7 @@ def format_advanced_lines(metrics: dict[str, Any] | None) -> list[str]:
             + ", ".join(str(item) for item in technical_watch.get("signals", [])[:2])
         )
     if secondary_labels:
-        lines.append("Nhãn phụ: " + " | ".join(secondary_labels))
+        lines.append("▸ Nhãn phụ: " + " | ".join(secondary_labels))
     return lines
 
 

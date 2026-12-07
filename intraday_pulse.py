@@ -227,6 +227,10 @@ def normalize_board(frame: pd.DataFrame | None, source: str) -> dict[str, dict[s
 
 
 def _create_client(source: str) -> Any:
+    if source == "SSI":
+        import fetcher
+
+        return fetcher.get_http_client()
     if source == "KBS":
         from vnstock.explorer.kbs.trading import Trading
 
@@ -238,8 +242,48 @@ def _create_client(source: str) -> Any:
     raise ValueError(f"Unsupported pulse board source: {source}")
 
 
+def _fetch_ssi_board_frame(client: Any, symbols: list[str]) -> pd.DataFrame:
+    import fetcher
+
+    wanted = {str(s).strip().upper() for s in symbols if s}
+    records: list[dict[str, Any]] = []
+    for exchange in ("hose", "hnx", "upcom"):
+        resp = client.get(
+            f"https://iboard-query.ssi.com.vn/stock/exchange/{exchange}",
+            headers=fetcher.SSI_HEADERS,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        for item in (payload.get("data") or []) if isinstance(payload, dict) else []:
+            if not isinstance(item, dict):
+                continue
+            sym = str(item.get("stockSymbol") or "").strip().upper()
+            if wanted and sym not in wanted:
+                continue
+            records.append(
+                {
+                    "symbol": sym,
+                    "exchange": exchange.upper(),
+                    "close_price": item.get("matchedPrice") or item.get("priorClosePrice") or item.get("refPrice"),
+                    "reference_price": item.get("refPrice") or item.get("priorClosePrice"),
+                    "open_price": item.get("openPrice") or item.get("refPrice"),
+                    "high_price": item.get("highest") or item.get("matchedPrice"),
+                    "low_price": item.get("lowest") or item.get("matchedPrice"),
+                    "volume_accumulated": item.get("nmTotalTradedQty") or item.get("stockVol") or 0,
+                    "total_value": item.get("nmTotalTradedValue") or 0,
+                    "bid_price_1": item.get("best1Bid"),
+                    "bid_vol_1": item.get("best1BidVol"),
+                    "ask_price_1": item.get("best1Offer"),
+                    "ask_vol_1": item.get("best1OfferVol"),
+                }
+            )
+    return pd.DataFrame(records)
+
+
 def _fetch_batch(client: Any, source: str, symbols: list[str]) -> dict[str, dict[str, Any]]:
-    if source == "VCI":
+    if source == "SSI":
+        frame = _fetch_ssi_board_frame(client, symbols)
+    elif source == "VCI":
         frame = client.price_board(symbols, show_log=False, flatten_columns=True)
     else:
         frame = client.price_board(symbols, show_log=False)
@@ -249,7 +293,7 @@ def _fetch_batch(client: Any, source: str, symbols: list[str]) -> dict[str, dict
 def fetch_market_board(
     symbols: Iterable[str],
     *,
-    sources: tuple[str, ...] = ("KBS", "VCI"),
+    sources: tuple[str, ...] = ("KBS", "VCI", "SSI"),
     batch_size: int = 100,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Fetch each batch once from a primary bulk board, falling back per batch."""

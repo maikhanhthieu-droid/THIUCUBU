@@ -9,12 +9,14 @@ from dataclasses import asdict
 from datetime import datetime
 from typing import Any
 
+import broker_intel
 import filter_feed
 import macro_catalyst
 import market_breadth
 import market_intel as intel
 import market_probe
 import market_strategy
+import regime_gate
 import report_streams
 import run_journal
 import scan
@@ -92,13 +94,15 @@ def market_status(market: scan.ScanResult | None, regime: dict[str, Any] | None 
 
 def portfolio_lines(results: dict[str, scan.ScanResult], watch_items: dict[str, dict[str, Any]], metrics: dict[str, dict[str, Any]]) -> list[str]:
     if not watch_items:
-        return ["Portfolio/note: chua co ma trong data/portfolio.json hoac data/notes.json."]
-    lines: list[str] = []
+        return ["Danh mục/Ghi chú: chưa có mã trong `data/portfolio.json` hoặc `data/notes.json`."]
+    urgent_lines: list[str] = []
+    add_lines: list[str] = []
+    hold_lines: list[str] = []
     for symbol, item in watch_items.items():
         result = results.get(symbol)
         note = str(item.get("note", "")).strip()
         if result is None:
-            lines.append(f"`{symbol}` NO_DATA | {note}")
+            hold_lines.append(f"`{symbol}` CHƯA CÓ DỮ LIỆU | {note}")
             continue
         buy_more = int(item.get("buy_more_score", 78))
         sell = int(item.get("sell_score", 45))
@@ -107,20 +111,38 @@ def portfolio_lines(results: dict[str, scan.ScanResult], watch_items: dict[str, 
         break_state = structure.get("breakout", {}).get("state")
         market_state = structure.get("overall_state")
         if result.failed_break or break_state == "FAILED_BREAK_CONFIRMED" or market_state == "DISTRIBUTION" or result.win_score < sell:
-            action = "BAT LOI / GIAM RUI RO"
+            action = "🚨 CẮT LỖ / HẠ TỶ TRỌNG"
+            bucket = urgent_lines
         elif break_state == "FAILED_BREAK_WATCH":
-            action = "BREAK XIT / CHO XAC NHAN"
+            action = "⚠️ BREAK XỊT / CHỜ XÁC NHẬN"
+            bucket = urgent_lines
         elif break_state == "REACCUMULATION":
-            action = "NGHI TAI TICH LUY / CHO RECLAIM"
+            action = "🔄 NGHI TÁI TÍCH LŨY / CHỜ RECLAIM"
+            bucket = hold_lines
         elif score >= buy_more and result.near_break and not result.failed_break:
-            action = "TIN HIEU DEP / CANH MUA THEM"
+            action = "🟢 TÍN HIỆU ĐẸP / CANH MUA GIA TĂNG"
+            bucket = add_lines
         elif score >= buy_more:
-            action = "TIN HIEU TOT / THEO DOI MUA THEM"
+            action = "🟢 ĐIỂM TỐT / THEO DÕI GIA TĂNG"
+            bucket = add_lines
         elif score >= 62 and result.obv_up:
-            action = "GIU / THEO DOI TICH CUC"
+            action = "🛡️ NẮM GIỮ TÍCH CỰC"
+            bucket = hold_lines
         else:
-            action = "GIU / THEO DOI"
-        lines.append(with_intel(tf.format_stock_card(result, action=action, note=note), metrics.get(symbol)))
+            action = "🛡️ NẮM GIỮ / QUAN SÁT"
+            bucket = hold_lines
+        bucket.append(with_intel(tf.format_stock_card(result, action=action, note=note), metrics.get(symbol)))
+
+    lines: list[str] = []
+    if urgent_lines:
+        lines.append("*▸ 1A. 🚨 CẢNH BÁO RỦI RO / CẦN HẠ TỶ TRỌNG:*")
+        lines.extend(urgent_lines)
+    if add_lines:
+        lines.append("*▸ 1B. 🟢 ĐẠT CHUẨN CANH GIA TĂNG:*")
+        lines.extend(add_lines)
+    if hold_lines:
+        lines.append("*▸ 1C. 🛡️ NẮM GIỮ & QUAN SÁT:*")
+        lines.extend(hold_lines)
     return lines
 
 
@@ -207,18 +229,28 @@ def five_stream_summary(
     metrics: dict[str, dict[str, Any]],
     watch_items: dict[str, dict[str, Any]],
 ) -> list[str]:
+    sub = report_streams.classify_substreams(streams, metrics, watch_items)
     labels = {
-        report_streams.PORTFOLIO: "1. DANH MỤC BẮT BUỘC",
-        report_streams.OPPORTUNITY: "2. CƠ HỘI / TÍCH LŨY",
-        report_streams.EARLY: "3. GOM SỚM E1-E3",
-        report_streams.TECHNICAL: "4. RSI / MACD / SMI",
-        report_streams.STRUCTURE: "5. BREAK / RETEST / TÁI TL",
+        report_streams.PORTFOLIO: "💼 1. DANH MỤC BẮT BUỘC",
+        report_streams.OPPORTUNITY: "🎯 2. CƠ HỘI HÀNH ĐỘNG",
+        report_streams.EARLY: "🌱 3. GOM SỚM E1–E3",
+        report_streams.TECHNICAL: "📐 4. ĐẢO CHIỀU KỸ THUẬT",
+        report_streams.STRUCTURE: "⚠️ 5. CẤU TRÚC BREAK / RETEST",
     }
-    lines = ["*TÓM TẮT 5 LUỒNG — MÃ TRƯỚC, NỘI DUNG SAU*"]
+    lines = ["*━━━ TÓM TẮT 5 LUỒNG — PHÂN NHÁNH RÕ RÀNG ━━━*"]
     for stream in report_streams.DISPLAY_ORDER:
         extras = list(watch_items) if stream == report_streams.PORTFOLIO else None
         summary = report_streams.symbol_summary(stream, streams[stream], metrics, extra_symbols=extras)
-        lines.append(f"{labels[stream]}: {summary}")
+        lines.append(f"*{labels[stream]}:* {summary}")
+        if stream == report_streams.OPPORTUNITY and streams[stream]:
+            s_brk = len(sub["opportunity_swing_breakout"])
+            s_acc = len(sub["opportunity_accumulate_base"])
+            s_blk = len(sub["opportunity_gate_watch"])
+            lines.append(f"   ↳ _Tách nhánh:_ 🚀 Lướt/Break `{s_brk}` · 💎 Gom nền `{s_acc}` · ⏳ Chờ cổng TT `{s_blk}`")
+        elif stream == report_streams.STRUCTURE and streams[stream]:
+            s_ret = len(sub["structure_healthy_retest"])
+            s_fail = len(sub["structure_failed_break"])
+            lines.append(f"   ↳ _Tách nhánh:_ 🔄 Retest lành mạnh `{s_ret}` · 🛑 Break xịt cần né `{s_fail}`")
     return lines
 
 
@@ -259,8 +291,9 @@ def build_session_report(
     now = datetime.now(sess.VN_TZ).strftime("%d/%m %H:%M")
 
     lines = [
-        f"*THIEUCUBU {window['title']}* `{now}`",
-        f"{window['description']} Score v2 tối đa 97; tự xếp 5 luồng, không phải cam kết lợi nhuận.",
+        f"*📊 THIEUCUBU {window['title']}* `{now}`",
+        f"_{window['description']} Điểm kiểm toán gắt 8 trụ cột (tối đa 97) · Phân 5 luồng độc quyền._",
+        "",
         market_status(market, regime),
         intel.format_regime(regime),
         market_breadth.format_breadth(breadth),
@@ -269,6 +302,12 @@ def build_session_report(
         *five_stream_summary(streams, metrics, watch_items),
         "",
         *intel.format_strict_acceleration_section(results, metrics, limit=8),
+    ]
+    broker_summary = _STATE.get("broker_flow_summary")
+    broker_lines = broker_intel.format_broker_flow_dashboard(broker_summary)
+    if broker_lines:
+        lines += ["", *broker_lines]
+    lines += [
         "",
         *macro_catalyst.format_macro_catalyst_section(
             _STATE.get("macro_shocks"),
@@ -294,9 +333,10 @@ def build_session_report(
     probe_note = market_probe.report_note(activity_probe)
     if probe_note:
         lines += ["", probe_note]
+    sub = report_streams.classify_substreams(streams, metrics, watch_items)
     lines += [
         "",
-        "*LUỒNG 1 — PORTFOLIO / GHI CHÚ BẮT BUỘC*",
+        "*━━━ LUỒNG 1 — PORTFOLIO / GHI CHÚ BẮT BUỘC ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(
             report_streams.PORTFOLIO,
             streams[report_streams.PORTFOLIO],
@@ -308,44 +348,85 @@ def build_session_report(
     if risk_summary_lines:
         lines += risk_summary_lines
     lines += portfolio_lines(results, watch_items, metrics)
+
     opportunity = streams[report_streams.OPPORTUNITY]
     lines += [
         "",
-        "*LUỒNG 2 — CƠ HỘI / TÍCH LŨY*",
+        "*━━━ LUỒNG 2 — CƠ HỘI HÀNH ĐỘNG (TÁCH NHÁNH LƯỚT & GOM) ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.OPPORTUNITY, opportunity, metrics),
     ]
-    lines += [
-        with_intel(tf.format_stock_card(x, action=opportunity_action(x, metrics)), metrics.get(x.symbol))
-        for x in opportunity[:15]
-    ] or ["Không có mã đạt chuẩn cơ hội/tích lũy."]
+    if not opportunity:
+        lines.append("Không có mã đạt chuẩn cơ hội/tích lũy.")
+    else:
+        swing_rows = sub["opportunity_swing_breakout"][:8]
+        accum_rows = sub["opportunity_accumulate_base"][:8]
+        gated_rows = sub["opportunity_gate_watch"][:6]
+        if swing_rows:
+            lines.append("*▸ 2A. 🚀 MUA LƯỚT / BREAKOUT BỨT TỐC (Đã qua cổng lọc gắt):*")
+            lines.extend(
+                with_intel(tf.format_stock_card(x, action="🚀 MUA LƯỚT / BREAKOUT"), metrics.get(x.symbol))
+                for x in swing_rows
+            )
+        if accum_rows:
+            lines.append("*▸ 2B. 💎 GOM TÍCH LŨY NỀN / NẮM GIỮ TRUNG HẠN:*")
+            lines.extend(
+                with_intel(tf.format_stock_card(x, action=opportunity_action(x, metrics)), metrics.get(x.symbol))
+                for x in accum_rows
+            )
+        if gated_rows:
+            lines.append("*▸ 2C. ⏳ ĐIỂM TỐT NHƯNG CHỜ CỔNG THỊ TRƯỜNG / NGÀNH:*")
+            lines.extend(
+                with_intel(tf.format_stock_card(x, action=opportunity_action(x, metrics)), metrics.get(x.symbol))
+                for x in gated_rows
+            )
+
     early = streams[report_streams.EARLY]
     lines += [
         "",
-        "*LUỒNG 3 — EARLY ACCUMULATION / GOM SỚM*",
+        "*━━━ LUỒNG 3 — EARLY ACCUMULATION / THĂM DÒ GOM SỚM (E1–E3) ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.EARLY, early, metrics),
     ]
     lines += [early_accumulation_card(x, metrics) for x in early[:15]] or ["Không có mã E1/E2/E3 đạt điều kiện."]
+
     technical = streams[report_streams.TECHNICAL]
     lines += [
         "",
-        "*LUỒNG 4 — KỸ THUẬT ĐÁY RSI / MACD / SMI*",
+        "*━━━ LUỒNG 4 — ĐẢO CHIỀU KỸ THUẬT (RSI / MACD / SMIIO) ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.TECHNICAL, technical, metrics),
     ]
-    lines += [technical_watch_line(x, metrics) for x in technical[:15]] or ["Không có tín hiệu kỹ thuật đáy đáng chú ý."]
+    if not technical:
+        lines.append("Không có tín hiệu kỹ thuật đáy/đỉnh đáng chú ý.")
+    else:
+        if sub["technical_bottom_watch"]:
+            lines.append("*▸ 4A. 🟢 TÍN HIỆU PHÂN KỲ / TẠO ĐÁY SỚM:*")
+            lines.extend(technical_watch_line(x, metrics) for x in sub["technical_bottom_watch"][:12])
+        if sub["technical_top_risk"]:
+            lines.append("*▸ 4B. 🔴 CẢNH BÁO PHÂN KỲ ĐỈNH / SUY YẾU:*")
+            lines.extend(technical_watch_line(x, metrics) for x in sub["technical_top_risk"][:8])
+
     structure_watch = streams[report_streams.STRUCTURE]
     lines += [
         "",
-        "*LUỒNG 5 — BREAK XỊT / RETEST / TÁI TÍCH LŨY*",
+        "*━━━ LUỒNG 5 — BREAK XỊT / RETEST / TÁI TÍCH LŨY ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.STRUCTURE, structure_watch, metrics),
     ]
-    lines += [intel.format_breakout_watch(x, metrics.get(x.symbol)) for x in structure_watch[:20]] or ["Không có cấu trúc break cần chú ý."]
+    if not structure_watch:
+        lines.append("Không có cấu trúc break cần chú ý.")
+    else:
+        if sub["structure_healthy_retest"]:
+            lines.append("*▸ 5A. 🔄 RETEST / TÁI TÍCH LŨY LÀNH MẠNH (Theo dõi Reclaim):*")
+            lines.extend(intel.format_breakout_watch(x, metrics.get(x.symbol)) for x in sub["structure_healthy_retest"][:10])
+        if sub["structure_failed_break"]:
+            lines.append("*▸ 5B. 🛑 BREAK XỊT / CẦN NÉ MUA MỚI:*")
+            lines.extend(intel.format_breakout_watch(x, metrics.get(x.symbol)) for x in sub["structure_failed_break"][:12])
+
     if transitions:
-        lines += ["", "*CHUYỂN PHA / ĐIỂM MỚI ĐÁNG CHÚ Ý*"]
+        lines += ["", "*━━━ CHUYỂN PHA / ĐIỂM MỚI ĐÁNG CHÚ Ý ━━━*"]
         lines += [state_transition.format_transition(item) for item in transitions[:10]]
-    lines += ["", "*HEATMAP LUÂN CHUYỂN NGÀNH 1W / 1M / 3M*"]
+    lines += ["", "*━━━ HEATMAP LUÂN CHUYỂN NGÀNH 1W / 1M / 3M ━━━*"]
     lines += sector_rotation.format_heatmap(sector_states)
     lines += ["", "*NGÀNH DẪN DẮT / RỦI RO — ĐIỂM SCANNER*"]
-    lines += [tf.format_sector_line(x) for x in sectors] or ["Chua du du lieu nganh."]
+    lines += [tf.format_sector_line(x) for x in sectors] or ["Chưa đủ dữ liệu ngành."]
     if rotation_alerts:
         lines += ["", "*LUÂN CHUYỂN NGÀNH*"]
         lines += rotation_alerts[:8]
@@ -367,7 +448,9 @@ def save_session_outputs(
 ) -> list[dict[str, Any]]:
     t_metrics_start = time.time()
     scan_sec = max(0.0, t_metrics_start - float(_STATE.get("started_at", t_metrics_start)))
-    metrics, regime = intel.build_market_metrics(results, history_store)
+    broker_flows = broker_intel.fetch_session_broker_flows(results.keys())
+    broker_flow_summary = broker_intel.summarize_market_foreign_and_active_flow(broker_flows)
+    metrics, regime = intel.build_market_metrics(results, history_store, broker_flows=broker_flows)
     stocks = [item for item in results.values() if item.symbol != "VNINDEX"]
     expected_symbols = {
         *scan.ALL_TICKERS,
@@ -424,6 +507,8 @@ def save_session_outputs(
         )
         item["early_accumulation"] = early
         item["technical_watch"] = technical
+        if result is not None and symbol != "VNINDEX":
+            item["gate"] = regime_gate.signal_gate(result, item)
     streams = report_streams.classify_streams(results, metrics, watch_items)
     primary_streams = report_streams.primary_stream_map(streams)
     for symbol, item in metrics.items():
@@ -432,6 +517,7 @@ def save_session_outputs(
         streams,
         metrics,
         portfolio_symbols=list(watch_items),
+        watch_items=watch_items,
     )
     portfolio_risk = intel.analyze_portfolio_risk(
         results,
@@ -467,6 +553,7 @@ def save_session_outputs(
             "portfolio_risk": portfolio_risk,
             "strict_picks": strict_picks,
             "macro_shocks": macro_shocks,
+            "broker_flow_summary": broker_flow_summary,
         }
     )
     failed_breaks = _old_save_session_outputs(
@@ -514,6 +601,7 @@ def save_session_outputs(
         "portfolio_risk": portfolio_risk,
         "strict_acceleration_picks": strict_picks,
         "macro_shocks": macro_shocks,
+        "broker_flow_summary": broker_flow_summary,
         "market": asdict(results["VNINDEX"]) if "VNINDEX" in results else None,
         "market_day": asdict(market_day) if market_day else None,
         "market_activity": asdict(activity_probe) if activity_probe else None,
@@ -549,6 +637,7 @@ def save_session_outputs(
     feed["portfolio_risk"] = portfolio_risk
     feed["strict_acceleration_picks"] = strict_picks
     feed["macro_shocks"] = macro_shocks
+    feed["broker_flow_summary"] = broker_flow_summary
     feed["market_breadth"] = breadth
     feed["systemic_regime"] = systemic
     feed["sector_rotation"] = sector_states

@@ -41,6 +41,8 @@ def _fact(result: Any, metrics: Mapping[str, Any]) -> dict[str, Any]:
     technical_watch = intel.get("technical_watch") if isinstance(intel.get("technical_watch"), Mapping) else {}
     early_accumulation = intel.get("early_accumulation") if isinstance(intel.get("early_accumulation"), Mapping) else {}
     breakout_acceleration = intel.get("breakout_acceleration") if isinstance(intel.get("breakout_acceleration"), Mapping) else {}
+    institutional_audit = intel.get("institutional_audit") if isinstance(intel.get("institutional_audit"), Mapping) else {}
+    broker_flow = intel.get("broker_flow") if isinstance(intel.get("broker_flow"), Mapping) else {}
     systemic = intel.get("systemic_regime") if isinstance(intel.get("systemic_regime"), Mapping) else {}
     sector_rotation = intel.get("sector_rotation") if isinstance(intel.get("sector_rotation"), Mapping) else {}
     quality_detail = intel.get("data_quality_detail") if isinstance(intel.get("data_quality_detail"), Mapping) else {}
@@ -101,6 +103,8 @@ def _fact(result: Any, metrics: Mapping[str, Any]) -> dict[str, Any]:
         "technical_watch": dict(technical_watch),
         "early_accumulation": dict(early_accumulation),
         "breakout_acceleration": dict(breakout_acceleration),
+        "institutional_audit": dict(institutional_audit),
+        "broker_flow": dict(broker_flow),
         "market_context": {
             "breadth_state": intel.get("market_breadth_state"),
             "breadth_score": intel.get("market_breadth_score"),

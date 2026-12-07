@@ -765,59 +765,116 @@ def analyze_symbol(symbol: str, df: pd.DataFrame) -> ScanResult | None:
     )
 
 
-async def send_telegram(text: str) -> bool:
-    if len(text) > 4000:
-        ok = True
-        current = ""
-        for line in text.splitlines():
-            if len(line) > 4000:
-                if current.strip():
-                    ok = await send_telegram(current.rstrip()) and ok
-                    current = ""
-                for start in range(0, len(line), 4000):
-                    ok = await send_telegram(line[start:start + 4000]) and ok
-                continue
-            if len(current) + len(line) + 1 > 4000:
-                ok = await send_telegram(current.rstrip()) and ok
-                current = ""
-            current += line + "\n"
+def _split_telegram_chunks(text: str, max_len: int = 3900) -> list[str]:
+    """Split long Telegram text cleanly along card/paragraph boundaries first."""
+    if len(text) <= max_len:
+        return [text]
+    chunks: list[str] = []
+    current = ""
+    for block in text.split("\n\n"):
+        candidate = f"{current}\n\n{block}" if current else block
+        if len(candidate) <= max_len:
+            current = candidate
+            continue
         if current.strip():
-            ok = await send_telegram(current.rstrip()) and ok
+            chunks.append(current.rstrip())
+            current = ""
+        if len(block) <= max_len:
+            current = block
+            continue
+        for line in block.splitlines():
+            if len(line) > max_len:
+                if current.strip():
+                    chunks.append(current.rstrip())
+                    current = ""
+                for start in range(0, len(line), max_len):
+                    chunks.append(line[start : start + max_len])
+                continue
+            if len(current) + len(line) + 1 > max_len:
+                if current.strip():
+                    chunks.append(current.rstrip())
+                current = line
+            else:
+                current = f"{current}\n{line}" if current else line
+    if current.strip():
+        chunks.append(current.rstrip())
+    return chunks or [text[:max_len]]
+
+
+async def send_telegram(text: str) -> bool:
+    if len(text) > 3950:
+        ok = True
+        for chunk in _split_telegram_chunks(text, max_len=3900):
+            ok = await send_telegram(chunk) and ok
+            await asyncio.sleep(0.5)
         return ok
     if DRY_RUN:
         print(text)
         return True
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
-    payload = {
-        "chat_id": CHAT_ID,
-        "text": text,
-        "parse_mode": "Markdown",
-        "disable_web_page_preview": True,
-    }
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.post(url, json=payload)
-            resp.raise_for_status()
-        return True
-    except Exception as exc:
-        logger.error("Telegram send failed: %s", exc)
-        return False
+    timeout = httpx.Timeout(30.0, connect=10.0)
+    max_attempts = 3
+    use_markdown = True
+    for attempt in range(1, max_attempts + 1):
+        payload: dict[str, Any] = {
+            "chat_id": CHAT_ID,
+            "text": text,
+            "disable_web_page_preview": True,
+        }
+        if use_markdown:
+            payload["parse_mode"] = "Markdown"
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                resp = await client.post(url, json=payload)
+            if resp.status_code == 200:
+                return True
+            if resp.status_code == 400 and use_markdown:
+                logger.warning("Telegram Markdown parse rejected (400); retrying chunk as plain text")
+                use_markdown = False
+                continue
+            if resp.status_code == 429:
+                retry_after = 3.0
+                try:
+                    retry_after = float((resp.json().get("parameters") or {}).get("retry_after", 3.0))
+                except Exception:
+                    pass
+                wait_sec = min(30.0, max(1.0, retry_after))
+                logger.warning("Telegram rate-limited (429); sleeping %.1fs (attempt %s/%s)", wait_sec, attempt, max_attempts)
+                await asyncio.sleep(wait_sec)
+                continue
+            desc = ""
+            try:
+                desc = str(resp.json().get("description") or "")[:160]
+            except Exception:
+                desc = resp.text[:160]
+            if resp.status_code >= 500 and attempt < max_attempts:
+                wait_sec = 1.5 * attempt
+                logger.warning("Telegram HTTP %s (%s); retrying in %.1fs", resp.status_code, desc, wait_sec)
+                await asyncio.sleep(wait_sec)
+                continue
+            logger.error("Telegram send failed: HTTP %s %s", resp.status_code, desc)
+            return False
+        except Exception as exc:
+            err_detail = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+            if attempt < max_attempts:
+                wait_sec = 1.5 * attempt
+                logger.warning("Telegram transient error (%s); retry %s/%s in %.1fs", err_detail, attempt, max_attempts, wait_sec)
+                await asyncio.sleep(wait_sec)
+                continue
+            logger.error("Telegram send failed after %s attempts: %s", max_attempts, err_detail)
+            return False
+    return False
 
 
 async def send_chunks(title: str, text: str) -> bool:
-    chunks = []
-    current = title + "\n"
-    for line in text.splitlines():
-        if len(current) + len(line) + 1 > 3800:
-            chunks.append(current)
-            current = title + " (cont.)\n"
-        current += line + "\n"
-    if current.strip():
-        chunks.append(current)
+    raw_chunks = _split_telegram_chunks(text, max_len=3750)
+    total = len(raw_chunks)
     delivered = True
-    for chunk in chunks:
-        delivered = await send_telegram(chunk) and delivered
-        await asyncio.sleep(1)
+    for idx, body in enumerate(raw_chunks, start=1):
+        header = title if total == 1 else f"{title} ({idx}/{total})"
+        delivered = await send_telegram(f"{header}\n{body}") and delivered
+        if idx < total:
+            await asyncio.sleep(0.8)
     return delivered
 
 

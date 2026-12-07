@@ -12,12 +12,26 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import Any, Mapping
 
+import broker_intel
 import macro_catalyst
+import report_streams
 import scan
+
+
+def _redirect_logs_to_stderr() -> None:
+    """MCP stdio requires stdout to carry pure JSON-RPC only; route all logs to stderr."""
+    root = logging.getLogger()
+    for handler in root.handlers:
+        if isinstance(handler, logging.StreamHandler) and getattr(handler, "stream", None) is sys.stdout:
+            handler.setStream(sys.stderr)
+
+
+_redirect_logs_to_stderr()
 
 
 MCP_TOOLS: list[dict[str, Any]] = [
@@ -89,6 +103,76 @@ MCP_TOOLS: list[dict[str, Any]] = [
                 "use_gemini": {"type": "boolean", "default": True},
             },
             "required": ["query"],
+        },
+    },
+    {
+        "name": "deep_analyze_ticker",
+        "description": (
+            "Phân tích chuyên sâu toàn diện 1 mã cổ phiếu: Điểm kiểm toán gắt 8 trụ cột tổ chức (VWAP20/55, "
+            "Phân phối O'Neil 25P, VDU, Supertrend, KER), Lọc gắt 6 cổng bứt tốc, Cấu trúc đa khung 1D/1W/1M, "
+            "kết hợp dữ liệu trực tiếp SSI/TCBS (Mua/bán chủ động BU/SD, Khối ngoại mua/bán ròng tỷ VND, Sổ lệnh 3 mức, "
+            "VWAP khớp lệnh phiên) và Kế hoạch hành động (Vùng hỗ trợ/kháng cự, SL, Trailing, TP, R/R, % NAV)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu (VD: FPT, HPG, SSI, TCB, DBC)"},
+                "prefer_broker": {"type": "string", "enum": ["SSI", "TCBS"], "default": "SSI"},
+                "live_fetch": {"type": "boolean", "default": True},
+            },
+            "required": ["symbol"],
+        },
+    },
+    {
+        "name": "get_broker_orderflow_board",
+        "description": (
+            "Lấy bảng dòng tiền vi cấu trúc trực tiếp Read-Only từ SSI / TCBS MCP cho danh sách mã: "
+            "Tỷ lệ Mua chủ động (%), Khối ngoại ròng (tỷ VND), Áp lực kê lệnh Bid/Ask 3 mức, VWAP phiên và Thỏa thuận."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "symbols": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Danh sách mã cần kiểm tra (bỏ trống để xem tổng hợp toàn thị trường)",
+                },
+            },
+        },
+    },
+    {
+        "name": "get_ranked_streams",
+        "description": (
+            "Truy xuất toàn bộ kết quả phân luồng rõ ràng của phiên quét gần nhất (Luồng 1 Danh mục, "
+            "Luồng 2A Mua Lướt Breakout, Luồng 2B Gom Tích Lũy Nền, Luồng 3 Gom Sớm E1-E3, Luồng 4 Kỹ Thuật Đáy/Đỉnh, "
+            "Luồng 5A Retest Lành Mạnh, Luồng 5B Break Xịt Cần Né)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "stream": {
+                    "type": "string",
+                    "description": "Lọc theo luồng cụ thể (all, portfolio, opportunity, early, technical, structure)",
+                    "default": "all",
+                },
+            },
+        },
+    },
+    {
+        "name": "screen_strict_candidates",
+        "description": (
+            "Lọc danh sách ứng viên cổ phiếu đạt chuẩn điểm số gắt (8 trụ cột tổ chức + 6 cổng bứt tốc) "
+            "kèm bộ lọc ngành, điểm tối thiểu, dòng tiền khối ngoại và mua chủ động SSI/TCBS."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "min_score": {"type": "integer", "default": 78},
+                "sector": {"type": "string", "description": "Tên ngành tùy chọn (VD: Bank, Chung khoan, Thep, Dau khi)"},
+                "require_strict_conviction": {"type": "boolean", "default": False},
+                "require_positive_foreign": {"type": "boolean", "default": False},
+                "limit": {"type": "integer", "default": 12},
+            },
         },
     },
 ]
@@ -166,6 +250,93 @@ def handle_tool_call(name: str, arguments: Mapping[str, Any] | None = None) -> d
             regime=regime,
         )
 
+    if name == "deep_analyze_ticker":
+        sym = str(args.get("symbol") or "").strip().upper()
+        if not sym:
+            raise ValueError("Missing required argument: symbol")
+        prefer = str(args.get("prefer_broker") or "SSI").strip().upper()
+        live_fetch = bool(args.get("live_fetch", True))
+        return broker_intel.deep_analyze_symbol(
+            sym,
+            results=results_map,
+            metrics=metrics_map,
+            prefer_broker=prefer,
+            live_fetch=live_fetch,
+        )
+
+    if name == "get_broker_orderflow_board":
+        raw_syms = args.get("symbols")
+        syms = [str(s).strip().upper() for s in raw_syms if str(s).strip()] if isinstance(raw_syms, list) else []
+        board = broker_intel.fetch_ssi_bulk_orderflow(syms or None)
+        summary = broker_intel.summarize_market_foreign_and_active_flow(board)
+        return {
+            "account_safety": macro_catalyst.verify_account_safety(),
+            "requested_symbols": syms,
+            "market_summary": summary,
+            "tickers": {k: board[k] for k in syms if k in board} if syms else dict(list(board.items())[:25]),
+        }
+
+    if name == "get_ranked_streams":
+        alerts = scan.json_load(Path("data/session_alerts_latest.json"), {})
+        five = alerts.get("five_streams") if isinstance(alerts, Mapping) else None
+        if not isinstance(five, Mapping):
+            streams = report_streams.classify_streams(results_map, metrics_map, {})
+            five = report_streams.serialize_streams(streams, metrics_map)
+        target = str(args.get("stream") or "all").strip().lower()
+        if target != "all" and isinstance(five.get("streams"), Mapping) and target in five["streams"]:
+            return {
+                "regime": regime,
+                "stream": target,
+                "items": five["streams"][target],
+                "sub_streams": (five.get("sub_streams") or {}),
+            }
+        return {"regime": regime, **dict(five)}
+
+    if name == "screen_strict_candidates":
+        min_score = int(args.get("min_score") or 78)
+        sector_filter = str(args.get("sector") or "").strip().lower()
+        req_strict = bool(args.get("require_strict_conviction", False))
+        req_foreign = bool(args.get("require_positive_foreign", False))
+        limit = max(1, min(int(args.get("limit") or 12), 50))
+        board = broker_intel.fetch_ssi_bulk_orderflow(list(results_map.keys())) if req_foreign else {}
+
+        candidates: list[dict[str, Any]] = []
+        for sym, res in results_map.items():
+            if sym == "VNINDEX" or getattr(res, "failed_break", False):
+                continue
+            if sector_filter and sector_filter not in str(getattr(res, "sector", "")).lower():
+                continue
+            m = metrics_map.get(sym, {})
+            adv = int(m.get("advanced_score") or getattr(res, "win_score", 0))
+            if adv < min_score:
+                continue
+            accel = m.get("breakout_acceleration") or {}
+            if req_strict and not accel.get("strict_conviction"):
+                continue
+            bf = board.get(sym) or m.get("broker_flow") or {}
+            if req_foreign and float(bf.get("foreign_net_bn") or 0.0) <= 0.0:
+                continue
+            candidates.append(
+                {
+                    "symbol": sym,
+                    "sector": getattr(res, "sector", "Other"),
+                    "close": getattr(res, "close", None),
+                    "strict_score": adv,
+                    "grade": m.get("grade") or getattr(res, "grade", ""),
+                    "strict_conviction": bool(accel.get("strict_conviction")),
+                    "acceleration_tier": accel.get("tier"),
+                    "pillars_passed": (m.get("institutional_audit") or {}).get("pillars_passed"),
+                    "foreign_net_bn": bf.get("foreign_net_bn"),
+                    "active_buy_pct": bf.get("active_buy_pct"),
+                }
+            )
+        candidates.sort(key=lambda x: (int(x["strict_score"]), float(x.get("foreign_net_bn") or 0.0)), reverse=True)
+        return {
+            "regime": regime,
+            "count": len(candidates[:limit]),
+            "candidates": candidates[:limit],
+        }
+
     raise ValueError(f"Unknown MCP tool: {name}")
 
 
@@ -186,7 +357,7 @@ def handle_jsonrpc_request(request: Mapping[str, Any]) -> dict[str, Any] | None:
                 "capabilities": {"tools": {}},
                 "serverInfo": {
                     "name": "thiucubu-readonly-market-mcp",
-                    "version": "2.0.0",
+                    "version": "3.0.0",
                 },
             },
         }
@@ -256,6 +427,7 @@ def serve_stdio() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="THIUCUBU Read-Only Market & Macro Catalyst MCP Server")
     parser.add_argument("--query", help="Phân tích nhanh kịch bản vĩ mô/hàng hóa bằng Tiếng Việt")
+    parser.add_argument("--deep", help="Phân tích chuyên sâu toàn diện 1 mã cổ phiếu (VD: --deep FPT)")
     parser.add_argument("--check-security", action="store_true", help="Kiểm tra an toàn tài khoản giao dịch SSI/TCBS")
     parser.add_argument(
         "--check-connections",
@@ -269,6 +441,10 @@ def main() -> None:
         return
     if args.check_connections:
         print(json.dumps(macro_catalyst.check_live_connections(), ensure_ascii=False, indent=2))
+        return
+    if args.deep:
+        res = handle_tool_call("deep_analyze_ticker", {"symbol": args.deep})
+        print(json.dumps(res, ensure_ascii=False, indent=2))
         return
     if args.query:
         res = handle_tool_call("analyze_scenario_impact", {"query": args.query})

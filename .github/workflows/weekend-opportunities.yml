@@ -80,6 +80,11 @@ jobs:
           VNSTOCK_API_KEY: ${{ secrets.VNSTOCK_API_KEY }}
           FIINQUANT_USERNAME: ${{ secrets.FIINQUANT_USERNAME }}
           FIINQUANT_PASSWORD: ${{ secrets.FIINQUANT_PASSWORD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SSI_MCP_ENDPOINT: ${{ secrets.SSI_MCP_ENDPOINT }}
+          SSI_MCP_API_KEY: ${{ secrets.SSI_MCP_API_KEY }}
+          TCBS_MCP_ENDPOINT: ${{ secrets.TCBS_MCP_ENDPOINT }}
+          TCBS_MCP_API_KEY: ${{ secrets.TCBS_MCP_API_KEY }}
           WEEKEND_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'full' }}
           WEEKEND_TOP_N: "20"
           WEEKEND_CONVICTION_LIMIT: "2"
@@ -98,9 +103,9 @@ jobs:
           WEEKEND_FUNDAMENTAL_DELAY_MIN_SEC: "0.4"
           WEEKEND_FUNDAMENTAL_DELAY_MAX_SEC: "1.4"
           SCAN_MAX_WORKERS: "3"
-          SCAN_API_SOURCES: "FIINQUANT,VCI,KBS,DNSE"
+          SCAN_API_SOURCES: "FIINQUANT,SSI,VCI,KBS,DNSE"
           SCAN_SOURCE_REQUESTS_PER_MINUTE: "15"
-          SCAN_SOURCE_LIMITS: "FIINQUANT=90,VCI=20,KBS=20,DNSE=15"
+          SCAN_SOURCE_LIMITS: "FIINQUANT=90,SSI=25,VCI=20,KBS=20,DNSE=15"
           FIINQUANT_REQUESTS_PER_MINUTE: "90"
           FIINQUANT_USAGE_RATIO: "0.70"
           FIINQUANT_MONTHLY_REQUEST_BUDGET: "70000"

@@ -186,3 +186,133 @@ def weekend_score(
         },
         penalty=clamp(risk, 0.0, 100.0) * 0.26,
     )
+
+
+def audit_strict_score(
+    raw_score: int,
+    audit: Mapping[str, Any] | None,
+    *,
+    strict_conviction: bool = False,
+    risk_reward: float | None = None,
+    broker_flow: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Enforce stricter institutional penalties and confluence ceilings on advanced_score.
+
+    Prevents mediocre or overextended setups from inflating into A / A+ / S grades.
+    """
+    base = int(round(clamp(float(raw_score), 0.0, float(MAX_SCORE))))
+    if not audit or not audit.get("evaluated"):
+        return {
+            "raw_score": base,
+            "final_score": base,
+            "net_adjustment": 0,
+            "ceiling": MAX_SCORE,
+            "cap_reason": None,
+            "penalties": [],
+            "bonuses": [],
+            "verdict": "UNAUDITED",
+        }
+
+    penalties: list[str] = []
+    bonuses: list[str] = []
+    delta = 0
+
+    dist_days = int(audit.get("distribution_days_25d") or 0)
+    if dist_days >= 5:
+        delta -= 10
+        penalties.append(f"phân phối {dist_days}/25P (-10)")
+    elif dist_days == 4:
+        delta -= 5
+        penalties.append("phân phối 4/25P (-5)")
+
+    if not audit.get("above_vwap_20", True):
+        delta -= 4
+        penalties.append("dưới VWAP20 (-4)")
+
+    ker = float(audit.get("efficiency_ratio_14") or 0.0)
+    if ker < 0.18:
+        delta -= 5
+        penalties.append(f"nhiễu co giật KER {ker:.2f} (-5)")
+    elif ker < 0.23 and not audit.get("supertrend_bull", False):
+        delta -= 3
+        penalties.append("xu hướng yếu/nhiễu (-3)")
+
+    ext = float(audit.get("extension_ema20_pct") or 0.0)
+    climax = bool(audit.get("climax_exhaustion"))
+    if climax:
+        delta -= 12
+        penalties.append("cao trào quá mua (-12)")
+    elif ext > 10.5:
+        delta -= 6
+        penalties.append(f"kéo xa EMA20 +{ext:.1f}% (-6)")
+
+    ud_ratio = float(audit.get("ud_vol_ratio_20d") or 1.0)
+    if ud_ratio < 0.78:
+        delta -= 4
+        penalties.append(f"áp lực vol bán {ud_ratio:.2f}x (-4)")
+
+    if audit.get("illiquid_flag"):
+        delta -= 8
+        penalties.append("thanh khoản mỏng <2 tỷ (-8)")
+
+    if audit.get("admin_warning"):
+        delta -= 12
+        penalties.append("cổ phiếu diện cảnh báo (-12)")
+
+    # Optional SSI/TCBS live orderflow cross-check
+    bf = dict(broker_flow or {})
+    if bf.get("has_live_orderflow"):
+        active_buy = float(bf.get("active_buy_pct") or 50.0)
+        foreign_bn = float(bf.get("foreign_net_bn") or 0.0)
+        if active_buy >= 58.0 and foreign_bn >= 1.0 and not climax:
+            delta += 2
+            bonuses.append(f"mua CĐ {active_buy:.0f}% + ngoại +{foreign_bn:.1f}tỷ (+2)")
+        elif active_buy <= 40.0 and float(bf.get("total_value_bn") or 0.0) >= 5.0:
+            delta -= 5
+            penalties.append(f"bán CĐ áp đảo {100 - active_buy:.0f}% (-5)")
+        if foreign_bn <= -15.0:
+            delta -= 3
+            penalties.append(f"khối ngoại xả {foreign_bn:.1f}tỷ (-3)")
+
+    pillars_passed = int(audit.get("pillars_passed") or 0)
+    if pillars_passed >= 7 and strict_conviction and dist_days <= 2:
+        delta += 2
+        bonuses.append(f"đồng thuận {pillars_passed}/8 trụ cột (+2)")
+
+    rr = float(risk_reward) if risk_reward is not None else 0.0
+    ceiling = MAX_SCORE
+    cap_reason: str | None = None
+
+    if audit.get("admin_warning"):
+        ceiling, cap_reason = min(ceiling, 62), "DIEN_CANH_BAO_SAN"
+    if climax:
+        ceiling, cap_reason = min(ceiling, 66), cap_reason or "CAO_TRAO_QUA_MUA"
+    if dist_days >= 5:
+        ceiling, cap_reason = min(ceiling, 66), cap_reason or "PHAN_PHOI_DAY_25P"
+    if audit.get("illiquid_flag"):
+        ceiling, cap_reason = min(ceiling, 68), cap_reason or "THANH_KHOAN_MONG"
+    if pillars_passed <= 3:
+        ceiling, cap_reason = min(ceiling, 73), cap_reason or "THIEU_TRU_COT_TO_CHUC"
+    elif pillars_passed <= 5 or not audit.get("above_vwap_20", True) or (0 < rr < 1.30):
+        ceiling, cap_reason = min(ceiling, 80), cap_reason or "CHUA_DU_CHUAN_HANG_A"
+    elif not strict_conviction or pillars_passed < 7:
+        ceiling, cap_reason = min(ceiling, 87), cap_reason or "CHUA_DAT_LOC_GAT_HANG_A_PLUS"
+
+    adjusted = int(round(clamp(float(base + delta), 0.0, float(ceiling))))
+    if adjusted >= 82 and pillars_passed >= 6:
+        verdict = "DAT_CHUAN_GAT"
+    elif penalties or ceiling < MAX_SCORE:
+        verdict = "KIEM_SOAT_CHAT"
+    else:
+        verdict = "TRUNG_TINH"
+
+    return {
+        "raw_score": base,
+        "final_score": adjusted,
+        "net_adjustment": adjusted - base,
+        "ceiling": ceiling,
+        "cap_reason": cap_reason,
+        "penalties": penalties,
+        "bonuses": bonuses,
+        "verdict": verdict,
+    }

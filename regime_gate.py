@@ -80,6 +80,37 @@ def signal_gate(
             "risk_label": technical.get("risk_label"),
         }
 
+    inst_audit = _dict_value(info.get("institutional_audit"))
+    if inst_audit.get("evaluated"):
+        if inst_audit.get("admin_warning"):
+            return {
+                "allowed": False,
+                "reason": "DIEN_CANH_BAO_SAN",
+                "market_state": overall_state,
+                "breakout_state": breakout_state,
+            }
+        if _safe_int(inst_audit.get("distribution_days_25d"), 0) >= 5:
+            return {
+                "allowed": False,
+                "reason": "PHAN_PHOI_25P_CAO",
+                "market_state": overall_state,
+                "breakout_state": breakout_state,
+            }
+        if inst_audit.get("climax_exhaustion"):
+            return {
+                "allowed": False,
+                "reason": "CAO_TRAO_QUA_MUA",
+                "market_state": overall_state,
+                "breakout_state": breakout_state,
+            }
+        if inst_audit.get("illiquid_flag"):
+            return {
+                "allowed": False,
+                "reason": "THANH_KHOAN_MONG",
+                "market_state": overall_state,
+                "breakout_state": breakout_state,
+            }
+
     systemic = _dict_value(info.get("systemic_regime"))
     sector = _dict_value(info.get("sector_rotation"))
     systemic_state = str(systemic.get("state") or "NEUTRAL").upper()

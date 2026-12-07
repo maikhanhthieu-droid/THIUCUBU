@@ -6,8 +6,10 @@ Keep vendor-specific import paths and direct HTTP fallbacks out of scanner logic
 
 from __future__ import annotations
 
+import atexit
 import logging
 import os
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -56,18 +58,57 @@ def _resolve_vietfin() -> Any:
     return Vietfin
 
 
-SUPPORTED_SOURCES = {"FIINQUANT", "VCI", "KBS", "DNSE"}
+SUPPORTED_SOURCES = {"FIINQUANT", "SSI", "VCI", "KBS", "DNSE"}
 DEFAULT_SOURCES = ["FIINQUANT", "VCI", "KBS", "DNSE"]
-INDEX_CAPABLE_SOURCES = {"FIINQUANT", "VCI", "KBS"}
+INDEX_CAPABLE_SOURCES = {"FIINQUANT", "SSI", "VCI", "KBS"}
 INDEX_SYMBOLS = {"VNINDEX", "^VNINDEX", "VN-INDEX", "VN30", "HNX30", "HNXINDEX", "UPCOMINDEX", "VN100"}
 SOURCE_ALIASES = {
     "FIIN": "FIINQUANT",
     "FIINQUANTX": "FIINQUANT",
     "FQ": "FIINQUANT",
+    "SSI_IBOARD": "SSI",
+    "IBOARD": "SSI",
     "VIETFIN": "DNSE",
     "VFIN": "DNSE",
 }
 HTTP_TIMEOUT = httpx.Timeout(20.0, connect=10.0, write=10.0, pool=10.0)
+HTTP_LIMITS = httpx.Limits(max_connections=24, max_keepalive_connections=12, keepalive_expiry=30.0)
+_HTTP_CLIENT_LOCK = threading.Lock()
+_SHARED_HTTP_CLIENT: httpx.Client | None = None
+
+SSI_HEADERS = {
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9,vi-VN;q=0.8,vi;q=0.7",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+    "Referer": "https://iboard.ssi.com.vn/",
+    "Origin": "https://iboard.ssi.com.vn",
+}
+
+
+def get_http_client() -> httpx.Client:
+    """Return a shared thread-safe keep-alive HTTP client to eliminate per-symbol TLS handshakes."""
+    global _SHARED_HTTP_CLIENT
+    if _SHARED_HTTP_CLIENT is not None and not _SHARED_HTTP_CLIENT.is_closed:
+        return _SHARED_HTTP_CLIENT
+    with _HTTP_CLIENT_LOCK:
+        if _SHARED_HTTP_CLIENT is None or _SHARED_HTTP_CLIENT.is_closed:
+            _SHARED_HTTP_CLIENT = httpx.Client(timeout=HTTP_TIMEOUT, limits=HTTP_LIMITS)
+    return _SHARED_HTTP_CLIENT
+
+
+def _close_shared_http_client() -> None:
+    global _SHARED_HTTP_CLIENT
+    with _HTTP_CLIENT_LOCK:
+        if _SHARED_HTTP_CLIENT is not None and not _SHARED_HTTP_CLIENT.is_closed:
+            try:
+                _SHARED_HTTP_CLIENT.close()
+            except Exception:
+                pass
+        _SHARED_HTTP_CLIENT = None
+
+
+atexit.register(_close_shared_http_client)
 
 VCI_HEADERS = {
     "Accept": "application/json, text/plain, */*",
@@ -292,14 +333,39 @@ def fetch_dnse_direct(symbol: str, start: str, end: str) -> pd.DataFrame:
         "resolution": "1D",
     }
     url = "https://services.entrade.com.vn/chart-api/v2/ohlcs/stock"
-    with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-        response = client.get(url, params=params)
-        response.raise_for_status()
-        data = response.json()
+    response = get_http_client().get(url, params=params)
+    response.raise_for_status()
+    data = response.json()
     df = _from_dnse_payload(data)
     if df is None or df.empty:
         raise ValueError(f"DNSE direct returned no OHLCV for {symbol}")
     return df
+
+
+def _ssi_symbol(symbol: str) -> str:
+    upper = str(symbol or "").strip().upper()
+    if upper in {"^VNINDEX", "VN-INDEX"}:
+        return "VNINDEX"
+    return upper
+
+
+def fetch_ssi_direct(symbol: str, start: str, end: str) -> pd.DataFrame:
+    """Fetch read-only daily OHLCV directly from SSI iBoard Charts API."""
+    params = {
+        "resolution": "1D",
+        "symbol": _ssi_symbol(symbol),
+        "from": str(_vn_ts(start)),
+        "to": str(_vn_ts(end, end_of_day=True)),
+    }
+    url = "https://iboard-api.ssi.com.vn/statistics/charts/history"
+    response = get_http_client().get(url, params=params, headers=SSI_HEADERS)
+    response.raise_for_status()
+    payload = response.json()
+    inner = payload.get("data") if isinstance(payload, dict) else payload
+    df = _from_dnse_payload(inner)
+    if df is None or df.empty:
+        raise ValueError(f"SSI direct returned no OHLCV for {symbol}")
+    return _scale_vnd_ohlc_to_quote_units(df, _ssi_symbol(symbol))
 
 
 def fetch_fiinquant(symbol: str, start: str, end: str) -> pd.DataFrame:
@@ -404,19 +470,18 @@ def fetch_vci_direct(symbol: str, start: str, end: str) -> pd.DataFrame:
     end_dt = datetime.fromisoformat(end) + timedelta(days=1)
     payload = {
         "timeFrame": "ONE_DAY",
-        "symbols": [symbol.upper()],
+        "symbols": [_ssi_symbol(symbol)],
         "to": int(end_dt.timestamp()),
         "countBack": _business_countback(start, end),
     }
     url = "https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart"
-    with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-        response = client.post(url, headers=VCI_HEADERS, json=payload)
-        response.raise_for_status()
-        data = response.json()
+    response = get_http_client().post(url, headers=VCI_HEADERS, json=payload)
+    response.raise_for_status()
+    data = response.json()
     df = _from_vci_payload(data)
     if df is None or df.empty:
         raise ValueError(f"VCI direct returned no OHLCV for {symbol}")
-    return _scale_vnd_ohlc_to_quote_units(df, symbol)
+    return _scale_vnd_ohlc_to_quote_units(df, _ssi_symbol(symbol))
 
 
 def _kbs_date(value: str) -> str:
@@ -424,43 +489,71 @@ def _kbs_date(value: str) -> str:
 
 
 def fetch_kbs_direct(symbol: str, start: str, end: str) -> pd.DataFrame:
-    is_index = symbol.upper() in {"VNINDEX", "HNXINDEX", "UPCOMINDEX", "VN30", "HNX30", "VN100"}
+    clean_sym = _ssi_symbol(symbol)
+    is_index = clean_sym in {"VNINDEX", "HNXINDEX", "UPCOMINDEX", "VN30", "HNX30", "VN100"}
     segment = "index" if is_index else "stocks"
-    url = f"https://kbbuddywts.kbsec.com.vn/iis-server/investment/{segment}/{symbol.upper()}/data_day"
+    url = f"https://kbbuddywts.kbsec.com.vn/iis-server/investment/{segment}/{clean_sym}/data_day"
     params = {"sdate": _kbs_date(start), "edate": _kbs_date(end)}
-    with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-        response = client.get(url, headers=KBS_HEADERS, params=params)
-        response.raise_for_status()
-        data = response.json()
+    response = get_http_client().get(url, headers=KBS_HEADERS, params=params)
+    response.raise_for_status()
+    data = response.json()
     rows = data.get("data_day") if isinstance(data, dict) else data
     df = normalize_ohlcv(rows)
     if df is None or df.empty:
         raise ValueError(f"KBS direct returned no OHLCV for {symbol}")
-    return _scale_vnd_ohlc_to_quote_units(df, symbol)
+    return _scale_vnd_ohlc_to_quote_units(df, clean_sym)
+
+
+def _prefer_direct_http() -> bool:
+    return os.getenv("FETCH_PREFER_DIRECT_HTTP", "1").strip().lower() not in {"0", "false", "no", "off"}
 
 
 def fetch_source_history(source: str, symbol: str, start: str, end: str) -> pd.DataFrame:
     normalized = normalize_source(source)
+    prefer_direct = _prefer_direct_http()
     if normalized == "FIINQUANT":
         frame = fetch_fiinquant(symbol, start, end)
+    elif normalized == "SSI":
+        frame = fetch_ssi_direct(symbol, start, end)
     elif normalized == "DNSE":
-        try:
-            frame = fetch_vietfin_dnse(symbol, start, end)
-        except Exception as exc:
-            logger.warning("[DNSE] vietfin failed for %s, trying direct HTTP: %s", symbol, exc)
-            frame = fetch_dnse_direct(symbol, start, end)
+        if prefer_direct:
+            try:
+                frame = fetch_dnse_direct(symbol, start, end)
+            except Exception as exc:
+                logger.warning("[DNSE] direct HTTP failed for %s, trying vietfin: %s", symbol, exc)
+                frame = fetch_vietfin_dnse(symbol, start, end)
+        else:
+            try:
+                frame = fetch_vietfin_dnse(symbol, start, end)
+            except Exception as exc:
+                logger.warning("[DNSE] vietfin failed for %s, trying direct HTTP: %s", symbol, exc)
+                frame = fetch_dnse_direct(symbol, start, end)
     elif normalized == "VCI":
-        try:
-            frame = fetch_vnstock_quote(normalized, symbol, start, end)
-        except Exception as exc:
-            logger.warning("[VCI] vnstock failed for %s, trying direct HTTP: %s", symbol, exc)
-            frame = fetch_vci_direct(symbol, start, end)
+        if prefer_direct:
+            try:
+                frame = fetch_vci_direct(symbol, start, end)
+            except Exception as exc:
+                logger.warning("[VCI] direct HTTP failed for %s, trying vnstock: %s", symbol, exc)
+                frame = fetch_vnstock_quote(normalized, symbol, start, end)
+        else:
+            try:
+                frame = fetch_vnstock_quote(normalized, symbol, start, end)
+            except Exception as exc:
+                logger.warning("[VCI] vnstock failed for %s, trying direct HTTP: %s", symbol, exc)
+                frame = fetch_vci_direct(symbol, start, end)
     elif normalized == "KBS":
-        try:
-            frame = fetch_vnstock_quote(normalized, symbol, start, end)
-        except Exception as exc:
-            logger.warning("[KBS] vnstock failed for %s, trying direct HTTP: %s", symbol, exc)
-            frame = fetch_kbs_direct(symbol, start, end)
+        if prefer_direct:
+            try:
+                frame = fetch_kbs_direct(symbol, start, end)
+            except Exception as exc:
+                logger.warning("[KBS] direct HTTP failed for %s, trying vnstock: %s", symbol, exc)
+                frame = fetch_vnstock_quote(normalized, symbol, start, end)
+        else:
+            try:
+                frame = fetch_vnstock_quote(normalized, symbol, start, end)
+            except Exception as exc:
+                logger.warning("[KBS] vnstock failed for %s, trying direct HTTP: %s", symbol, exc)
+                frame = fetch_kbs_direct(symbol, start, end)
     else:
         raise ValueError(f"Unsupported OHLCV source: {source}")
     normalized_frame = canonicalize_price_units(frame, symbol, normalized)

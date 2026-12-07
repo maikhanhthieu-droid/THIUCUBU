@@ -13,7 +13,7 @@ def workflow(name: str) -> str:
 def test_scanner_and_weekend_share_the_seventy_percent_budget() -> None:
     for name in ("scanner.yml", "weekend-opportunities.yml"):
         text = workflow(name)
-        assert 'SCAN_SOURCE_LIMITS: "FIINQUANT=90,VCI=20,KBS=20,DNSE=15"' in text
+        assert 'SCAN_SOURCE_LIMITS: "FIINQUANT=90,SSI=25,VCI=20,KBS=20,DNSE=15"' in text
         assert 'FIINQUANT_USAGE_RATIO: "0.70"' in text
         assert 'FIINQUANT_MONTHLY_REQUEST_BUDGET: "70000"' in text
         assert 'SCAN_SOURCE_USAGE_RATIO: "0.70"' in text
