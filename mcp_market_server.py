@@ -212,7 +212,7 @@ def handle_tool_call(name: str, arguments: Mapping[str, Any] | None = None) -> d
 
     if name == "check_live_connections":
         symbol = str(args.get("symbol") or "FPT").strip().upper()
-        return macro_catalyst.check_live_connections(symbol=symbol)
+        return macro_catalyst.check_live_connections(test_symbol=symbol)
 
     if name == "get_ssi_tcbs_quote":
         symbol = str(args.get("symbol") or "VNINDEX").strip().upper()

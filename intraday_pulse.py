@@ -909,9 +909,9 @@ def run(*, force: bool = False, notify: bool = True) -> dict[str, Any]:
 
     symbols = load_market_symbols()
     sources = tuple(
-        item for item in (value.strip().upper() for value in os.getenv("PULSE_BOARD_SOURCES", "KBS,VCI").split(","))
-        if item in {"KBS", "VCI"}
-    ) or ("KBS", "VCI")
+        item for item in (value.strip().upper() for value in os.getenv("PULSE_BOARD_SOURCES", "KBS,VCI,SSI").split(","))
+        if item in {"SSI", "KBS", "VCI"}
+    ) or ("KBS", "VCI", "SSI")
     board, fetch_meta = fetch_market_board(
         symbols,
         sources=sources,

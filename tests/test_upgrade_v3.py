@@ -309,3 +309,20 @@ def test_broker_intel_ssi_orderflow_and_mcp_v3_tools(monkeypatch) -> None:
     sc = board_resp["result"]["structuredContent"]
     assert sc["tickers"]["FPT"]["foreign_net_bn"] == 70.0
     assert sc["market_summary"]["total_foreign_net_bn"] == 70.0
+
+    monkeypatch.setattr(
+        mcp_srv.macro_catalyst,
+        "check_live_connections",
+        lambda test_symbol="FPT": {"symbol": test_symbol, "ok": True},
+    )
+    conn_resp = mcp_srv.handle_jsonrpc_request(
+        {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {"name": "check_live_connections", "arguments": {"symbol": "HPG"}},
+        }
+    )
+    assert conn_resp is not None
+    assert conn_resp["result"]["isError"] is False
+    assert conn_resp["result"]["structuredContent"]["symbol"] == "HPG"
