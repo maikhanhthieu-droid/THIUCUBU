@@ -402,7 +402,10 @@ def fetch_ohlcv(symbol: str, bars: int = 260, force_refresh: bool = False) -> pd
         env_csv("SCAN_DIRECT_API_SOURCES", os.getenv("SCAN_API_SOURCES", "VCI,KBS,DNSE")),
         include_index_sources_only=symbol.upper() in {"VNINDEX", "^VNINDEX", "VN-INDEX", "VN30", "HNX30"},
     )
-    random.shuffle(sources)
+    if fetcher.PROVIDER_HEALTH.has_telemetry():
+        sources = fetcher.PROVIDER_HEALTH.rank_sources(sources, symbol=symbol)
+    else:
+        random.shuffle(sources)
     df = fetcher.fetch_ohlcv(symbol, bars=bars, sources=sources)
     df = normalize_ohlcv(df)
     if df is not None:

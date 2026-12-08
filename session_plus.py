@@ -10,12 +10,14 @@ from datetime import datetime
 from typing import Any
 
 import broker_intel
+import fetcher
 import filter_feed
 import macro_catalyst
 import market_breadth
 import market_intel as intel
 import market_probe
 import market_strategy
+import memory_engine
 import regime_gate
 import report_streams
 import run_journal
@@ -177,51 +179,103 @@ def opportunity_action(result: scan.ScanResult, metrics: dict[str, dict[str, Any
 
 
 def early_accumulation_card(result: scan.ScanResult, metrics: dict[str, dict[str, Any]]) -> str:
-    early = metrics.get(result.symbol, {}).get("early_accumulation", {})
-    stage = str(early.get("stage") or "E1")
+    m = metrics.get(result.symbol, {})
+    early = m.get("early_accumulation", {})
+    sizing = m.get("entry_sizing", {}) if isinstance(m.get("entry_sizing"), dict) else {}
+    tier = str(early.get("elite_tier") if early.get("elite_eligible") else early.get("stage") or "E2")
     pre_label = str(early.get("pre_label") or "NONE")
     pre_text = f" | PRE: {pre_label}" if pre_label != "NONE" else ""
-    score = int(early.get("score") or 0)
+    score = int(early.get("elite_score") if early.get("elite_eligible") else early.get("score") or 0)
     confidence = int(early.get("confidence") or 0)
-    signals = "; ".join(tf.clean_text(item) for item in early.get("signals", [])[:4]) or "đang thu thập bằng chứng"
-    missing = "; ".join(tf.clean_text(item) for item in early.get("missing", [])[:3]) or "chờ duy trì cấu trúc"
+    kst_1d = early.get("kst_1d") if isinstance(early.get("kst_1d"), dict) else {}
+    kst_txt = f" | KST {kst_1d.get('state', 'n/a')}" if kst_1d.get("available") else ""
+    signals = "; ".join(tf.clean_text(item) for item in early.get("signals", [])[:5]) or "đang thu thập bằng chứng"
+    fill_lbl = str(sizing.get("position_fill_label") or tf.clean_text(early.get("action")).upper())
+    nav_pct = float(sizing.get("recommended_nav_pct") or 0.0)
+    nav_txt = f" (~{nav_pct:.1f}% NAV)" if nav_pct > 0 else ""
     return "\n".join(
         [
-            f"`{result.symbol}` *{stage} · {score}/97*  {tf.clean_text(early.get('label')).upper()}{pre_text}",
-            f"Giá {tf.format_price(result.close)} | DD {result.discount_pct:.1f}% | Vol5/20 {float(early.get('vol_5_20') or 0):.2f}x | RSI {result.rsi:.0f} | Tin cậy {confidence}%",
-            f"Có: {signals}",
-            f"Còn thiếu: {missing} | Hành động: {tf.clean_text(early.get('action')).upper()}",
-            f"Kích hoạt {tf.format_price(early.get('trigger_price'))} | Vô hiệu {tf.format_price(early.get('invalidation_price'))}",
+            f"`{result.symbol}` *{tier} · {score}/97*  {tf.clean_text(early.get('label')).upper()}{pre_text}",
+            f"Giá {tf.format_price(result.close)} | CK sâu {result.discount_pct:.1f}% | Vol5/20 {float(early.get('vol_5_20') or 0):.2f}x | RSI {result.rsi:.0f}{kst_txt} | Tin cậy {confidence}%",
+            f"Đồng thuận 4 cổng: {signals}",
+            f"💰 *Vào tiền:* {fill_lbl}{nav_txt} | Kích hoạt gia tăng {tf.format_price(early.get('trigger_price'))} | Vô hiệu {tf.format_price(early.get('invalidation_price'))}",
         ]
     )
 
 
-def technical_watch_line(result: scan.ScanResult, metrics: dict[str, dict[str, Any]]) -> str:
-    technical = metrics.get(result.symbol, {}).get("technical_watch", {})
-    score = int(technical.get("score") or 0)
-    confidence = int(technical.get("confidence") or 0)
-    stage = tf.clean_text(technical.get("stage")).upper()
-    pre_label = str(technical.get("pre_label") or "NONE")
-    risk_label = str(technical.get("risk_label") or "NONE")
-    label = pre_label if pre_label != "NONE" else risk_label
-    label_text = f" | PRE: {label}" if label != "NONE" else ""
-    bottoms = int(technical.get("bottom_count") or 0)
-    pattern_text = (
-        f"{int(technical.get('top_count') or 0)} đỉnh"
-        if technical.get("risk_dominant")
-        else f"{bottoms} đáy"
-    )
-    signals = "; ".join(tf.clean_text(item) for item in technical.get("signals", [])[:4]) or "động lượng đáy đang hình thành"
-    return (
-        f"`{result.symbol}` *T · {score}/97* {stage}{label_text} | Giá {tf.format_price(result.close)} | "
-        f"RSI {float(technical.get('rsi') or result.rsi):.0f} | "
-        f"MACD Hist {float(technical.get('macd_hist_pct') or 0):+.3f}% | "
-        f"SMI {float(technical.get('smi') or 0):+.0f} | {pattern_text} | Tin cậy {confidence}%\n"
-        f"Tín hiệu: {signals}\n"
-        f"Kích hoạt {tf.format_price(technical.get('trigger_price'))} | "
-        f"Vô hiệu {tf.format_price(technical.get('invalidation_price'))} | "
-        f"{tf.clean_text(technical.get('pre_action')).upper()} — chưa phải lệnh mua"
-    )
+def format_stream4_lightweight(
+    rows: list[scan.ScanResult],
+    sub: dict[str, list[scan.ScanResult]],
+    metrics: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Stream 4: Ultra-compact watchlist feeder (Reaccumulation + Early Bottom) without heavy cards."""
+    if not rows:
+        return ["Không có mã theo dõi sớm hay tái tích lũy mới."]
+    lines: list[str] = [
+        "_Chưa cần mua vội — Hệ thống chỉ ghi nhận gọn và tự động NẠP VÀO BỘ NHỚ 2 để phiên tới Luồng 2 & 3 soi sâu 1H–1D–1W._"
+    ]
+    reaccum_rows = sub.get("technical_reaccumulation") or []
+    bottom_rows = sub.get("technical_bottom_watch") or []
+    if reaccum_rows:
+        bits = [
+            f"`{r.symbol}` ({tf.format_price(r.close)})"
+            for r in reaccum_rows[:18]
+        ]
+        extra = f" +{len(reaccum_rows) - 18} mã" if len(reaccum_rows) > 18 else ""
+        lines.append("▸ 🔄 *Đang tái tích lũy / Retest lành mạnh:* " + ", ".join(bits) + extra)
+    if bottom_rows:
+        bits = []
+        for r in bottom_rows[:18]:
+            tw = metrics.get(r.symbol, {}).get("technical_watch") or {}
+            lbl = str(tw.get("pre_label") or "ĐáySớm")
+            if lbl == "NONE":
+                lbl = "ĐáySớm"
+            bits.append(f"`{r.symbol}` ({tf.format_price(r.close)} · {lbl})")
+        extra = f" +{len(bottom_rows) - 18} mã" if len(bottom_rows) > 18 else ""
+        lines.append("▸ 🟢 *Tín hiệu tạo đáy / Phân kỳ sớm:* " + ", ".join(bits) + extra)
+    return lines
+
+
+def format_stream5_danger_and_eviction(
+    rows: list[scan.ScanResult],
+    sub: dict[str, list[scan.ScanResult]],
+    metrics: dict[str, dict[str, Any]],
+    candidate_mem: dict[str, Any] | None = None,
+) -> list[str]:
+    """Stream 5: Avoid list (Redistribution, Top Risk / Weakening, Failed Break) & Memory 2 eviction log."""
+    evicted_now = ((candidate_mem or {}).get("last_run_delta") or {}).get("evicted_by_l5") or []
+    if not rows and not evicted_now:
+        return ["Không có cổ phiếu cảnh báo tái phân phối, suy yếu đỉnh hay break xịt."]
+
+    lines: list[str] = []
+    if evicted_now:
+        lines.append("*▸ 🗑️ VỪA XÓA KHỎI BỘ NHỚ 2 (Từng ở Luồng 2/3/4 nay chuyển xấu — Khóa 5 phiên):*")
+        for item in evicted_now[:10]:
+            lines.append(
+                f"🛑 `{item['symbol']}` (Giá {tf.format_price(item.get('evicted_price'))} · trước ở `{item.get('previous_stream')}`) "
+                f"→ *{item.get('evict_reason')}*"
+            )
+
+    redist_rows = sub.get("structure_redistribution") or []
+    top_rows = sub.get("structure_top_risk") or []
+    fail_rows = sub.get("structure_failed_break") or []
+
+    if redist_rows:
+        bits = [
+            f"`{r.symbol}` ({(metrics.get(r.symbol, {}).get('redistribution') or {}).get('label') or 'Tái phân phối'})"
+            for r in redist_rows[:10]
+        ]
+        lines.append("*▸ 🔴 TÁI PHÂN PHỐI / GÃY NỀN CẦN NÉ:* " + ", ".join(bits))
+    if top_rows:
+        bits = [
+            f"`{r.symbol}` ({(metrics.get(r.symbol, {}).get('technical_watch') or {}).get('risk_label') or 'Suy yếu vùng đỉnh'})"
+            for r in top_rows[:10]
+        ]
+        lines.append("*▸ ⚠️ SẮP SUY YẾU / PHÂN KỲ ĐỈNH ÂM:* " + ", ".join(bits))
+    if fail_rows:
+        lines.append("*▸ 🛑 BREAK XỊT CẦN NÉ MUA MỚI:*")
+        lines.extend(intel.format_breakout_watch(x, metrics.get(x.symbol)) for x in fail_rows[:10])
+    return lines
 
 
 def five_stream_summary(
@@ -231,13 +285,13 @@ def five_stream_summary(
 ) -> list[str]:
     sub = report_streams.classify_substreams(streams, metrics, watch_items)
     labels = {
-        report_streams.PORTFOLIO: "💼 1. DANH MỤC BẮT BUỘC",
-        report_streams.OPPORTUNITY: "🎯 2. CƠ HỘI HÀNH ĐỘNG",
-        report_streams.EARLY: "🌱 3. GOM SỚM E1–E3",
-        report_streams.TECHNICAL: "📐 4. ĐẢO CHIỀU KỸ THUẬT",
-        report_streams.STRUCTURE: "⚠️ 5. CẤU TRÚC BREAK / RETEST",
+        report_streams.PORTFOLIO: "💼 1. DANH MỤC (BỘ NHỚ 1)",
+        report_streams.OPPORTUNITY: "🎯 2. CANH MUA/BÁN NGAY (1H–1D–1W)",
+        report_streams.EARLY: "🌱 3. GOM NỀN CK SÂU TINH HOA (4 CỔNG)",
+        report_streams.TECHNICAL: "📡 4. THEO DÕI NHẸ & TÁI TL (NẠP BỘ NHỚ 2)",
+        report_streams.STRUCTURE: "🛑 5. CẦN NÉ: TÁI PP · SUY YẾU · BREAK XỊT",
     }
-    lines = ["*━━━ TÓM TẮT 5 LUỒNG — PHÂN NHÁNH RÕ RÀNG ━━━*"]
+    lines = ["*━━━ TÓM TẮT 5 LUỒNG & 2 BỘ NHỚ (THIUCUBU v4.0) ━━━*"]
     for stream in report_streams.DISPLAY_ORDER:
         extras = list(watch_items) if stream == report_streams.PORTFOLIO else None
         summary = report_streams.symbol_summary(stream, streams[stream], metrics, extra_symbols=extras)
@@ -245,12 +299,20 @@ def five_stream_summary(
         if stream == report_streams.OPPORTUNITY and streams[stream]:
             s_brk = len(sub["opportunity_swing_breakout"])
             s_acc = len(sub["opportunity_accumulate_base"])
+            s_tp = len(sub.get("opportunity_take_profit_watch") or [])
             s_blk = len(sub["opportunity_gate_watch"])
-            lines.append(f"   ↳ _Tách nhánh:_ 🚀 Lướt/Break `{s_brk}` · 💎 Gom nền `{s_acc}` · ⏳ Chờ cổng TT `{s_blk}`")
+            lines.append(
+                f"   ↳ _Tách nhánh:_ 🚀 Mua ngay `{s_brk}` · 💎 Gom nền `{s_acc}` · ⚠️ 1H nóng/Canh chốt `{s_tp}` · ⏳ Chờ cổng `{s_blk}`"
+            )
+        elif stream == report_streams.TECHNICAL and streams[stream]:
+            s_re = len(sub.get("technical_reaccumulation") or [])
+            s_bt = len(sub.get("technical_bottom_watch") or [])
+            lines.append(f"   ↳ _Nạp Bộ nhớ 2:_ 🔄 Tái tích lũy `{s_re}` · 🟢 Tạo đáy sớm `{s_bt}`")
         elif stream == report_streams.STRUCTURE and streams[stream]:
-            s_ret = len(sub["structure_healthy_retest"])
-            s_fail = len(sub["structure_failed_break"])
-            lines.append(f"   ↳ _Tách nhánh:_ 🔄 Retest lành mạnh `{s_ret}` · 🛑 Break xịt cần né `{s_fail}`")
+            s_rd = len(sub.get("structure_redistribution") or [])
+            s_tp = len(sub.get("structure_top_risk") or [])
+            s_fl = len(sub.get("structure_failed_break") or [])
+            lines.append(f"   ↳ _Loại khỏi Bộ nhớ 2:_ 🔴 Tái PP `{s_rd}` · ⚠️ Suy yếu đỉnh `{s_tp}` · 🛑 Break xịt `{s_fl}`")
     return lines
 
 
@@ -286,18 +348,25 @@ def build_session_report(
     portfolio_risk = _STATE.get("portfolio_risk", {})
     market = results.get("VNINDEX")
     stocks = [x for x in results.values() if x.symbol != "VNINDEX"]
-    streams = report_streams.classify_streams(results, metrics, watch_items)
+    streams = _STATE.get("streams") or report_streams.classify_streams(results, metrics, watch_items)
     sectors = scan.summarize_sector(stocks)[:8]
     now = datetime.now(sess.VN_TZ).strftime("%d/%m %H:%M")
+    mem_banner = memory_engine.format_dual_memory_banner(
+        _STATE.get("portfolio_memory"),
+        _STATE.get("candidate_memory"),
+        _STATE.get("capital_budget"),
+    )
 
     lines = [
         f"*📊 THIEUCUBU {window['title']}* `{now}`",
-        f"_{window['description']} Điểm kiểm toán gắt 8 trụ cột (tối đa 97) · Phân 5 luồng độc quyền._",
+        f"_{window['description']} Hệ thống 2 Bộ Nhớ · Đa khung 1H–1D–1W (KST) · Quyết định % Vào Tiền._",
         "",
         market_status(market, regime),
         intel.format_regime(regime),
         market_breadth.format_breadth(breadth),
         market_breadth.format_systemic(systemic),
+        "",
+        *mem_banner,
         "",
         *five_stream_summary(streams, metrics, watch_items),
         "",
@@ -352,29 +421,36 @@ def build_session_report(
     opportunity = streams[report_streams.OPPORTUNITY]
     lines += [
         "",
-        "*━━━ LUỒNG 2 — CƠ HỘI HÀNH ĐỘNG (TÁCH NHÁNH LƯỚT & GOM) ━━━*",
+        "*━━━ LUỒNG 2 — CANH MUA / BÁN NGAY ĐA KHUNG (1H – 1D – 1W & % VÀO TIỀN) ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.OPPORTUNITY, opportunity, metrics),
     ]
     if not opportunity:
-        lines.append("Không có mã đạt chuẩn cơ hội/tích lũy.")
+        lines.append("Không có mã đạt chuẩn hành động ngay.")
     else:
         swing_rows = sub["opportunity_swing_breakout"][:8]
         accum_rows = sub["opportunity_accumulate_base"][:8]
+        tp_rows = (sub.get("opportunity_take_profit_watch") or [])[:5]
         gated_rows = sub["opportunity_gate_watch"][:6]
         if swing_rows:
-            lines.append("*▸ 2A. 🚀 MUA LƯỚT / BREAKOUT BỨT TỐC (Đã qua cổng lọc gắt):*")
+            lines.append("*▸ 2A. 🚀 ĐỒNG THUẬN MUA NGAY / BREAKOUT BỨT TỐC (1H–1D–1W):*")
             lines.extend(
-                with_intel(tf.format_stock_card(x, action="🚀 MUA LƯỚT / BREAKOUT"), metrics.get(x.symbol))
+                with_intel(tf.format_stock_card(x, action="🚀 MUA NGAY / BỨT TỐC"), metrics.get(x.symbol))
                 for x in swing_rows
             )
         if accum_rows:
-            lines.append("*▸ 2B. 💎 GOM TÍCH LŨY NỀN / NẮM GIỮ TRUNG HẠN:*")
+            lines.append("*▸ 2B. 💎 GOM TẠI HỖ TRỢ / NỀN ĐẸP (CANH NHỊP 1H):*")
             lines.extend(
                 with_intel(tf.format_stock_card(x, action=opportunity_action(x, metrics)), metrics.get(x.symbol))
                 for x in accum_rows
             )
+        if tp_rows:
+            lines.append("*▸ 2T. ⚠️ KHUNG 1H QUÁ NÓNG / CANH CHỐT NGẮN (KHÔNG MUA ĐUỔI):*")
+            lines.extend(
+                with_intel(tf.format_stock_card(x, action="⚠️ CANH CHỐT / CHỜ 1H HẠ NHIỆT"), metrics.get(x.symbol))
+                for x in tp_rows
+            )
         if gated_rows:
-            lines.append("*▸ 2C. ⏳ ĐIỂM TỐT NHƯNG CHỜ CỔNG THỊ TRƯỜNG / NGÀNH:*")
+            lines.append("*▸ 2C. ⏳ KỸ THUẬT TỐT NHƯNG CHỜ CỔNG THỊ TRƯỜNG / NGÀNH (0% VÀO TIỀN):*")
             lines.extend(
                 with_intel(tf.format_stock_card(x, action=opportunity_action(x, metrics)), metrics.get(x.symbol))
                 for x in gated_rows
@@ -383,42 +459,28 @@ def build_session_report(
     early = streams[report_streams.EARLY]
     lines += [
         "",
-        "*━━━ LUỒNG 3 — EARLY ACCUMULATION / THĂM DÒ GOM SỚM (E1–E3) ━━━*",
+        "*━━━ LUỒNG 3 — GOM SỚM TINH HOA (CK SÂU · ĐI NỀN · 1H/1D KST-MACD-RSI↑ · 1W SẮP ĐỔI PHA) ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.EARLY, early, metrics),
     ]
-    lines += [early_accumulation_card(x, metrics) for x in early[:15]] or ["Không có mã E1/E2/E3 đạt điều kiện."]
+    lines += [early_accumulation_card(x, metrics) for x in early[:12]] or [
+        "Không có mã vượt đủ 4 cổng gắt (CK sâu + Đi nền chặt + 1H/1D KST-MACD-RSI sắp tăng + 1W sắp đổi pha)."
+    ]
 
     technical = streams[report_streams.TECHNICAL]
     lines += [
         "",
-        "*━━━ LUỒNG 4 — ĐẢO CHIỀU KỸ THUẬT (RSI / MACD / SMIIO) ━━━*",
+        "*━━━ LUỒNG 4 — RADAR THEO DÕI NHẸ & TÁI TÍCH LŨY (PHỄU NẠP BỘ NHỚ 2) ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.TECHNICAL, technical, metrics),
+        *format_stream4_lightweight(technical, sub, metrics),
     ]
-    if not technical:
-        lines.append("Không có tín hiệu kỹ thuật đáy/đỉnh đáng chú ý.")
-    else:
-        if sub["technical_bottom_watch"]:
-            lines.append("*▸ 4A. 🟢 TÍN HIỆU PHÂN KỲ / TẠO ĐÁY SỚM:*")
-            lines.extend(technical_watch_line(x, metrics) for x in sub["technical_bottom_watch"][:12])
-        if sub["technical_top_risk"]:
-            lines.append("*▸ 4B. 🔴 CẢNH BÁO PHÂN KỲ ĐỈNH / SUY YẾU:*")
-            lines.extend(technical_watch_line(x, metrics) for x in sub["technical_top_risk"][:8])
 
     structure_watch = streams[report_streams.STRUCTURE]
     lines += [
         "",
-        "*━━━ LUỒNG 5 — BREAK XỊT / RETEST / TÁI TÍCH LŨY ━━━*",
+        "*━━━ LUỒNG 5 — BREAK XỊT · TÁI PHÂN PHỐI · SẮP SUY YẾU (CẦN NÉ & XÓA KHỎI BỘ NHỚ 2) ━━━*",
         "*MÃ:* " + report_streams.symbol_summary(report_streams.STRUCTURE, structure_watch, metrics),
+        *format_stream5_danger_and_eviction(structure_watch, sub, metrics, _STATE.get("candidate_memory")),
     ]
-    if not structure_watch:
-        lines.append("Không có cấu trúc break cần chú ý.")
-    else:
-        if sub["structure_healthy_retest"]:
-            lines.append("*▸ 5A. 🔄 RETEST / TÁI TÍCH LŨY LÀNH MẠNH (Theo dõi Reclaim):*")
-            lines.extend(intel.format_breakout_watch(x, metrics.get(x.symbol)) for x in sub["structure_healthy_retest"][:10])
-        if sub["structure_failed_break"]:
-            lines.append("*▸ 5B. 🛑 BREAK XỊT / CẦN NÉ MUA MỚI:*")
-            lines.extend(intel.format_breakout_watch(x, metrics.get(x.symbol)) for x in sub["structure_failed_break"][:12])
 
     if transitions:
         lines += ["", "*━━━ CHUYỂN PHA / ĐIỂM MỚI ĐÁNG CHÚ Ý ━━━*"]
@@ -450,7 +512,19 @@ def save_session_outputs(
     scan_sec = max(0.0, t_metrics_start - float(_STATE.get("started_at", t_metrics_start)))
     broker_flows = broker_intel.fetch_session_broker_flows(results.keys())
     broker_flow_summary = broker_intel.summarize_market_foreign_and_active_flow(broker_flows)
-    metrics, regime = intel.build_market_metrics(results, history_store, broker_flows=broker_flows)
+
+    # Dual-Memory Stage-2 Selective 1H Fetch (only Portfolio Memory 1 + Candidate Memory 2 + Top 1D seeds)
+    prior_candidate_memory = memory_engine.load_candidate_memory(sess.DATA_DIR / "candidate_memory.json")
+    portfolio_memory = memory_engine.inspect_portfolio_memory(watch_items, results, data_dir=sess.DATA_DIR)
+    stage2_symbols = memory_engine.select_stage2_hourly_symbols(results, watch_items, prior_candidate_memory)
+    hourly_store = fetcher.fetch_hourly_batch(stage2_symbols, bars=140)
+
+    metrics, regime = intel.build_market_metrics(
+        results,
+        history_store,
+        broker_flows=broker_flows,
+        hourly_store=hourly_store,
+    )
     stocks = [item for item in results.values() if item.symbol != "VNINDEX"]
     expected_symbols = {
         *scan.ALL_TICKERS,
@@ -509,10 +583,49 @@ def save_session_outputs(
         item["technical_watch"] = technical
         if result is not None and symbol != "VNINDEX":
             item["gate"] = regime_gate.signal_gate(result, item)
-    streams = report_streams.classify_streams(results, metrics, watch_items)
+    prior_tracked_syms = set((prior_candidate_memory.get("active_candidates") or {}).keys())
+    streams = report_streams.classify_streams(
+        results,
+        metrics,
+        watch_items,
+        tracked_memory_symbols=prior_tracked_syms,
+    )
     primary_streams = report_streams.primary_stream_map(streams)
+    capital_budget = memory_engine.compute_capital_budget(regime, systemic, portfolio_memory)
+
     for symbol, item in metrics.items():
-        item["primary_stream"] = primary_streams.get(symbol, "unclassified")
+        p_stream = primary_streams.get(symbol, "unclassified")
+        item["primary_stream"] = p_stream
+        res_obj = results.get(symbol)
+        if res_obj is not None and p_stream in {report_streams.OPPORTUNITY, report_streams.EARLY}:
+            early_d = item.get("early_accumulation") or {}
+            accel_d = item.get("breakout_acceleration") or {}
+            sc_for_size = (
+                int(early_d.get("elite_score") or early_d.get("score") or 0)
+                if p_stream == report_streams.EARLY
+                else int(item.get("advanced_score") or getattr(res_obj, "win_score", 0))
+            )
+            item["entry_sizing"] = memory_engine.compute_stream_entry_sizing(
+                symbol,
+                stream=p_stream,
+                score=sc_for_size,
+                sector=str(getattr(res_obj, "sector", "Other")),
+                mtf_confluence=item.get("mtf_confluence"),
+                gate=item.get("gate"),
+                budget=capital_budget,
+                portfolio_mem=portfolio_memory,
+                strict_conviction=bool(accel_d.get("strict_conviction")),
+                early_stage=str(early_d.get("elite_tier") or early_d.get("stage") or ""),
+            )
+
+    candidate_memory = memory_engine.reconcile_candidate_memory(
+        streams,
+        metrics,
+        results,
+        watch_items=watch_items,
+        persist=(mode != "test"),
+        path=sess.DATA_DIR / "candidate_memory.json",
+    )
     stream_payload = report_streams.serialize_streams(
         streams,
         metrics,
@@ -554,6 +667,10 @@ def save_session_outputs(
             "strict_picks": strict_picks,
             "macro_shocks": macro_shocks,
             "broker_flow_summary": broker_flow_summary,
+            "portfolio_memory": portfolio_memory,
+            "candidate_memory": candidate_memory,
+            "capital_budget": capital_budget,
+            "hourly_fetched_count": len(hourly_store),
         }
     )
     failed_breaks = _old_save_session_outputs(
@@ -602,6 +719,14 @@ def save_session_outputs(
         "strict_acceleration_picks": strict_picks,
         "macro_shocks": macro_shocks,
         "broker_flow_summary": broker_flow_summary,
+        "dual_memory": {
+            "portfolio_memory": portfolio_memory,
+            "candidate_memory_active_count": len(candidate_memory.get("active_candidates") or {}),
+            "candidate_memory_evicted_count": len(candidate_memory.get("evicted_cooldown") or {}),
+            "last_run_delta": candidate_memory.get("last_run_delta"),
+            "capital_budget": capital_budget,
+            "stage2_hourly_symbols_fetched": len(hourly_store),
+        },
         "market": asdict(results["VNINDEX"]) if "VNINDEX" in results else None,
         "market_day": asdict(market_day) if market_day else None,
         "market_activity": asdict(activity_probe) if activity_probe else None,

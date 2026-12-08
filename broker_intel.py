@@ -21,11 +21,10 @@ import logging
 import math
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
-
-import httpx
 
 import fetcher
 import macro_catalyst
@@ -33,10 +32,10 @@ import macro_catalyst
 logger = logging.getLogger("thieucutoo.broker_intel")
 VN_TZ = timezone(timedelta(hours=7))
 BROKER_CACHE_DIR = Path(os.getenv("BROKER_CACHE_DIR", "data/cache/broker"))
-HTTP_TIMEOUT = httpx.Timeout(12.0, connect=5.0)
 
 _MEMORY_BOARD_CACHE: dict[str, Any] = {"fetched_at": 0.0, "rows": {}}
-_MCP_TOOLS_CACHE: dict[str, set[str]] = {}
+_MCP_TOOLS_CACHE: dict[str, tuple[float, set[str]]] = {}
+_MCP_CIRCUIT_UNTIL: dict[str, float] = {}
 
 
 def _safe_float(value: Any, default: float = 0.0) -> float:
@@ -63,19 +62,24 @@ def _to_quote_price(raw_price: Any, symbol: str = "") -> float:
 
 
 def discover_broker_mcp_tools(broker: str, *, force: bool = False) -> set[str]:
-    """Query ``tools/list`` on a configured Read-Only SSI or TCBS MCP endpoint."""
+    """Query ``tools/list`` on a configured Read-Only SSI or TCBS MCP endpoint with circuit breaker."""
     macro_catalyst.assert_account_safety()
     norm = str(broker or "").strip().upper()
     endpoint = os.getenv(f"{norm}_MCP_ENDPOINT", "").strip()
     if not endpoint:
         return set()
+    now = time.monotonic()
+    if not force and now < _MCP_CIRCUIT_UNTIL.get(norm, 0.0):
+        return set()
     if not force and norm in _MCP_TOOLS_CACHE:
-        return _MCP_TOOLS_CACHE[norm]
+        cached_at, cached_tools = _MCP_TOOLS_CACHE[norm]
+        if (now - cached_at) <= 600.0:
+            return cached_tools
 
     headers = {
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "User-Agent": "THIUCUBU/3.0 (Read-Only MCP Client)",
+        "User-Agent": "THIUCUBU/4.0 (Read-Only MCP Client)",
     }
     api_key = os.getenv(f"{norm}_MCP_API_KEY", "").strip()
     if api_key:
@@ -84,16 +88,17 @@ def discover_broker_mcp_tools(broker: str, *, force: bool = False) -> set[str]:
 
     body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
     try:
-        with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-            resp = client.post(endpoint, headers=headers, json=body)
-            resp.raise_for_status()
-            payload = resp.json()
+        resp = fetcher.get_http_client().post(endpoint, headers=headers, json=body)
+        resp.raise_for_status()
+        payload = resp.json()
         tools = ((payload.get("result") or {}).get("tools") or []) if isinstance(payload, Mapping) else []
         names = {str(t.get("name")) for t in tools if isinstance(t, Mapping) and t.get("name")}
-        _MCP_TOOLS_CACHE[norm] = names
+        _MCP_TOOLS_CACHE[norm] = (now, names)
+        _MCP_CIRCUIT_UNTIL[norm] = 0.0
         return names
     except Exception as exc:
-        logger.debug("[%s_MCP] tools/list unavailable: %s", norm, type(exc).__name__)
+        _MCP_CIRCUIT_UNTIL[norm] = now + 180.0
+        logger.debug("[%s_MCP] tools/list circuit tripped 180s: %s", norm, type(exc).__name__)
         return set()
 
 
@@ -116,7 +121,7 @@ def try_broker_mcp_enrichment(symbol: str, *, prefer: str = "SSI") -> dict[str, 
 
     for broker in order:
         endpoint = os.getenv(f"{broker}_MCP_ENDPOINT", "").strip()
-        if not endpoint:
+        if not endpoint or time.monotonic() < _MCP_CIRCUIT_UNTIL.get(broker, 0.0):
             continue
         advertised = discover_broker_mcp_tools(broker)
         tools_to_try = [t for t in candidate_tools if not advertised or t in advertised] or ["get_quote"]
@@ -290,23 +295,31 @@ def fetch_ssi_bulk_orderflow(
 
     all_rows: dict[str, dict[str, Any]] = {}
     client = fetcher.get_http_client()
-    for exchange in ("hose", "hnx", "upcom"):
+
+    def _pull_exchange(exchange: str) -> list[dict[str, Any]]:
         url = f"https://iboard-query.ssi.com.vn/stock/exchange/{exchange}"
-        try:
-            resp = client.get(url, headers=fetcher.SSI_HEADERS)
-            resp.raise_for_status()
-            payload = resp.json()
-            items = payload.get("data") if isinstance(payload, Mapping) else []
-            if not isinstance(items, list):
-                continue
+        resp = client.get(url, headers=fetcher.SSI_HEADERS)
+        resp.raise_for_status()
+        payload = resp.json()
+        items = payload.get("data") if isinstance(payload, Mapping) else []
+        parsed_rows: list[dict[str, Any]] = []
+        if isinstance(items, list):
             for raw in items:
-                if not isinstance(raw, Mapping):
-                    continue
-                parsed = normalize_ssi_stock_row(raw, exchange_hint=exchange)
-                if parsed is not None:
-                    all_rows[parsed["symbol"]] = parsed
-        except Exception as exc:
-            logger.debug("SSI bulk board %s skipped: %s", exchange, type(exc).__name__)
+                if isinstance(raw, Mapping):
+                    parsed = normalize_ssi_stock_row(raw, exchange_hint=exchange)
+                    if parsed is not None:
+                        parsed_rows.append(parsed)
+        return parsed_rows
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futs = {pool.submit(_pull_exchange, ex): ex for ex in ("hose", "hnx", "upcom")}
+        for fut in as_completed(futs):
+            ex = futs[fut]
+            try:
+                for row in fut.result():
+                    all_rows[row["symbol"]] = row
+            except Exception as exc:
+                logger.debug("SSI bulk board %s skipped: %s", ex, type(exc).__name__)
 
     if all_rows:
         _MEMORY_BOARD_CACHE["fetched_at"] = now
@@ -402,15 +415,24 @@ def deep_analyze_symbol(
     res_obj = (results or {}).get(sym)
     metric_obj = dict((metrics or {}).get(sym) or {})
 
-    if (res_obj is None or not metric_obj.get("institutional_audit")) and live_fetch:
+    if (res_obj is None or not metric_obj.get("institutional_audit") or not metric_obj.get("mtf_confluence")) and live_fetch:
         df = scan.fetch_ohlcv(sym, bars=scan.SCAN_HISTORY_BARS, force_refresh=False)
         idx_df = scan.fetch_ohlcv("VNINDEX", bars=scan.SCAN_HISTORY_BARS, force_refresh=False)
+        df_1h = fetcher.fetch_hourly_ohlcv(sym, bars=140) if sym not in fetcher.INDEX_SYMBOLS else None
         if df is not None:
             fresh_res = scan.analyze_index(sym, df) if sym in fetcher.INDEX_SYMBOLS else scan.analyze_symbol(sym, df)
             if fresh_res is not None:
                 res_obj = fresh_res
                 reg = intel.market_regime(idx_df)
-                metric_obj = intel.advanced_signal(sym, df, res_obj, idx_df, reg, broker_flow=orderflow)
+                metric_obj = intel.advanced_signal(
+                    sym,
+                    df,
+                    res_obj,
+                    idx_df,
+                    reg,
+                    broker_flow=orderflow,
+                    df_1h=df_1h,
+                )
 
     if res_obj is None:
         return {
@@ -441,6 +463,26 @@ def deep_analyze_symbol(
     accel = metric_obj.get("breakout_acceleration") or {}
     inst_audit = metric_obj.get("institutional_audit") or {}
     structure = metric_obj.get("market_structure") or {}
+    mtf_conf = metric_obj.get("mtf_confluence") or {}
+    early_v4 = metric_obj.get("early_accumulation") or {}
+    redist = metric_obj.get("redistribution") or {}
+
+    import memory_engine
+
+    p_mem = memory_engine.inspect_portfolio_memory(None, results)
+    budget = memory_engine.compute_capital_budget(metric_obj.get("regime"), metric_obj.get("systemic_regime"), p_mem)
+    sizing = memory_engine.compute_stream_entry_sizing(
+        sym,
+        stream="early" if early_v4.get("elite_eligible") and adv_score < 74 else "opportunity",
+        score=int(early_v4.get("elite_score") or adv_score) if early_v4.get("elite_eligible") and adv_score < 74 else adv_score,
+        sector=str(getattr(res_obj, "sector", "Other")),
+        mtf_confluence=mtf_conf,
+        gate=gate,
+        budget=budget,
+        portfolio_mem=p_mem,
+        strict_conviction=bool(accel.get("strict_conviction")),
+        early_stage=str(early_v4.get("elite_tier") or ""),
+    )
 
     return {
         "symbol": sym,
@@ -454,11 +496,16 @@ def deep_analyze_symbol(
             "trade_score": getattr(res_obj, "trade_score", 0),
             "position_score": getattr(res_obj, "position_score", 0),
             "acceleration_score": accel.get("acceleration_score", 0),
+            "elite_stream3_score": early_v4.get("elite_score", 0),
             "confidence": getattr(res_obj, "confidence", 0),
         },
         "decision_gate": gate,
+        "entry_capital_sizing": sizing,
+        "mtf_1h_1d_1w_confluence": mtf_conf,
+        "elite_stream3_4gate": early_v4,
+        "redistribution_check": redist,
         "trade_plan": {
-            "action": getattr(res_obj, "action", "THEO_DOI"),
+            "action": sizing.get("execution_action") or getattr(res_obj, "action", "THEO_DOI"),
             "horizon": getattr(res_obj, "horizon", "WATCH"),
             "support": (metric_obj.get("levels") or {}).get("support"),
             "resistance": (metric_obj.get("levels") or {}).get("resistance"),
@@ -466,7 +513,9 @@ def deep_analyze_symbol(
             "chandelier_trailing_stop": trade.get("chandelier_stop"),
             "take_profit": trade.get("take_profit"),
             "risk_reward": trade.get("risk_reward"),
-            "suggested_nav_pct": trade.get("suggested_weight_pct"),
+            "position_fill_pct": sizing.get("position_fill_pct"),
+            "position_fill_label": sizing.get("position_fill_label"),
+            "suggested_nav_pct": sizing.get("recommended_nav_pct") or trade.get("suggested_weight_pct"),
             "position_sizing_guide": trade.get("position_size"),
         },
         "institutional_audit_8_pillars": inst_audit,

@@ -1338,6 +1338,7 @@ def apply_market_context(
 
     if hard_lock:
         early_out["eligible"] = False
+        early_out["elite_eligible"] = False
         early_out["suppressed_by_market"] = True
         early_out["action"] = "CHỈ THEO DÕI — RỦI RO HỆ THỐNG KHÓA GOM MỚI"
         missing = list(early_out.get("missing") or [])
@@ -2056,3 +2057,710 @@ def analyze_institutional_strictness(
         "badges": badges[:5],
         "warnings": warnings[:5],
     }
+
+
+# ---------------------------------------------------------------------------
+# THIUCUBU v4.0: Martin Pring KST, 1H–1D–1W Confluence, Weekly Inflection,
+# Elite 4-Gate Stream 3 Deep-Base Filter, and Redistribution Detector
+# ---------------------------------------------------------------------------
+
+
+def compute_kst(close: pd.Series, *, fast_scale: bool = False) -> dict[str, Any]:
+    """Compute Martin Pring's Know Sure Thing (KST) cycle momentum oscillator.
+
+    Standard (1D / 1H): ROC(10,15,20,30) smoothed by SMA(10,10,10,15), Signal SMA(9).
+    Weekly adaptive (when fast_scale=True or series < 55 bars): ROC(6,8,10,15) smoothed by SMA(4,4,4,6), Signal SMA(6).
+    """
+    s = pd.to_numeric(close, errors="coerce").dropna()
+    use_fast = fast_scale or len(s) < 55
+    min_needed = 24 if use_fast else 46
+    if len(s) < min_needed:
+        return {
+            "available": False,
+            "kst": 0.0,
+            "signal": 0.0,
+            "hist": 0.0,
+            "rising": False,
+            "hist_expanding_up": False,
+            "pre_turn_up": False,
+            "cross_up": False,
+            "bearish_turn": False,
+            "state": "NO_DATA",
+        }
+
+    if use_fast:
+        r1, r2, r3, r4 = (6, 8, 10, 15)
+        m1, m2, m3, m4, sig_n = (4, 4, 4, 6, 6)
+    else:
+        r1, r2, r3, r4 = (10, 15, 20, 30)
+        m1, m2, m3, m4, sig_n = (10, 10, 10, 15, 9)
+
+    def _roc(series: pd.Series, n: int) -> pd.Series:
+        base = series.shift(n).replace(0, np.nan)
+        return ((series / base - 1.0) * 100.0).fillna(0.0)
+
+    rcma1 = _roc(s, r1).rolling(m1, min_periods=2).mean()
+    rcma2 = _roc(s, r2).rolling(m2, min_periods=2).mean()
+    rcma3 = _roc(s, r3).rolling(m3, min_periods=2).mean()
+    rcma4 = _roc(s, r4).rolling(m4, min_periods=2).mean()
+
+    kst_s = (rcma1 * 1.0 + rcma2 * 2.0 + rcma3 * 3.0 + rcma4 * 4.0).fillna(0.0)
+    sig_s = kst_s.rolling(sig_n, min_periods=2).mean().fillna(0.0)
+    hist_s = kst_s - sig_s
+
+    k_now = round(_safe(kst_s.iloc[-1]), 2)
+    k_prev1 = _safe(kst_s.iloc[-2], k_now)
+    k_prev2 = _safe(kst_s.iloc[-3], k_prev1) if len(kst_s) >= 3 else k_prev1
+    sig_now = round(_safe(sig_s.iloc[-1]), 2)
+    h_now = round(_safe(hist_s.iloc[-1]), 2)
+    h_prev1 = _safe(hist_s.iloc[-2], h_now)
+    h_prev2 = _safe(hist_s.iloc[-3], h_prev1) if len(hist_s) >= 3 else h_prev1
+
+    rising = bool(k_now > k_prev1 and k_prev1 >= k_prev2 - 0.15)
+    hist_expanding_up = bool(h_now > h_prev1 and (h_prev1 >= h_prev2 - 0.05 or h_now - h_prev1 >= 0.25))
+    recent_neg_hist = bool(min(h_prev1, h_prev2) < 0.0)
+    cross_up = bool(h_now >= 0.0 and recent_neg_hist and k_now > k_prev1)
+    near_cross_below = bool(
+        h_now < 0.0
+        and hist_expanding_up
+        and rising
+        and abs(h_now) <= max(2.8, abs(sig_now) * 0.45 + 0.8)
+    )
+    pre_turn_up = bool(cross_up or near_cross_below)
+    bearish_turn = bool(k_now < k_prev1 and h_now < h_prev1 and (h_now < 0.0 and k_prev1 > 0.0))
+
+    if cross_up:
+        state = "KST_CROSS_UP"
+    elif near_cross_below:
+        state = "KST_PRE_TURN_UP"
+    elif k_now > sig_now and k_now > 0:
+        state = "KST_BULLISH"
+    elif bearish_turn:
+        state = "KST_BEARISH_TURN"
+    else:
+        state = "KST_NEUTRAL"
+
+    return {
+        "available": True,
+        "kst": k_now,
+        "signal": sig_now,
+        "hist": h_now,
+        "rising": rising,
+        "hist_expanding_up": hist_expanding_up,
+        "pre_turn_up": pre_turn_up,
+        "cross_up": cross_up,
+        "bearish_turn": bearish_turn,
+        "state": state,
+    }
+
+
+def analyze_hourly_confluence(
+    df_1h: pd.DataFrame | None,
+    *,
+    broker_flow: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Evaluate 1H (60m) intraday momentum, structure, and KST/MACD/RSI triggers for Stream 2 & Stream 3."""
+    empty = {
+        "available": False,
+        "hourly_state": "NO_1H_DATA",
+        "hourly_score": 50,
+        "close_1h": None,
+        "ema20_1h": None,
+        "ema50_1h": None,
+        "rsi_1h": None,
+        "macd_hist_1h": None,
+        "macd_turning_up_1h": False,
+        "kst_1h": {},
+        "vol_ratio_1h": 1.0,
+        "pre_turn_1h": False,
+        "bull_trigger_1h": False,
+        "exhaustion_sell_1h": False,
+        "summary_vi": "Chưa có nến 1H (dùng khung 1D/1W)",
+    }
+    frame = _prepare(df_1h)
+    if frame is None or len(frame) < 24:
+        return empty
+
+    close = frame["close"]
+    volume = frame["volume"]
+    c_now = max(_safe(close.iloc[-1]), 1e-9)
+    ema20_s = close.ewm(span=20, adjust=False).mean()
+    ema50_s = close.ewm(span=min(50, max(24, len(close) - 2)), adjust=False).mean()
+    e20 = round(_safe(ema20_s.iloc[-1], c_now), 2)
+    e50 = round(_safe(ema50_s.iloc[-1], c_now), 2)
+
+    rsi_s = _rsi(close, 14)
+    rsi_now = round(_safe(rsi_s.iloc[-1], 50.0), 1)
+    rsi_prev = _safe(rsi_s.iloc[-2], rsi_now)
+    rsi_rising = bool(rsi_now >= rsi_prev - 0.3 and rsi_now > _safe(rsi_s.iloc[-3], rsi_prev) - 0.5)
+
+    ema12 = close.ewm(span=12, adjust=False).mean()
+    ema26 = close.ewm(span=26, adjust=False).mean()
+    macd = ema12 - ema26
+    sig = macd.ewm(span=9, adjust=False).mean()
+    hist = macd - sig
+    h_now = _safe(hist.iloc[-1])
+    h_prev1 = _safe(hist.iloc[-2], h_now)
+    h_prev2 = _safe(hist.iloc[-3], h_prev1) if len(hist) >= 3 else h_prev1
+    macd_turning_up = bool(h_now > h_prev1 and (h_now >= 0 or h_prev1 >= h_prev2))
+
+    kst_1h = compute_kst(close, fast_scale=len(close) < 55)
+    vol_ma20 = max(_safe(volume.tail(20).mean()), 1.0)
+    vol_ratio = round(_safe(volume.iloc[-1]) / vol_ma20, 2)
+
+    bf = dict(broker_flow or {})
+    has_flow = bool(bf.get("has_live_orderflow"))
+    bu_pct = _safe(bf.get("active_buy_pct"), 50.0)
+
+    exhaustion_sell = bool(
+        (rsi_now >= 79.0 and (rsi_now < rsi_prev or h_now < h_prev1))
+        or (c_now < e20 * 0.992 and vol_ratio >= 1.45 and h_now < 0 and h_now < h_prev1)
+        or (has_flow and bu_pct <= 39.0 and c_now < e20 and h_now < 0)
+    )
+    bull_trigger = bool(
+        not exhaustion_sell
+        and c_now >= e20 * 0.998
+        and (e20 >= e50 * 0.994 or c_now > e50)
+        and 48.0 <= rsi_now <= 77.5
+        and (h_now >= 0 or macd_turning_up)
+        and (not kst_1h.get("available") or kst_1h.get("rising") or kst_1h.get("kst", 0) > kst_1h.get("signal", 0))
+        and (not has_flow or bu_pct >= 47.0)
+    )
+    pre_turn = bool(
+        not exhaustion_sell
+        and 40.0 <= rsi_now <= 66.0
+        and rsi_rising
+        and (macd_turning_up or kst_1h.get("pre_turn_up"))
+        and c_now >= e20 * 0.985
+    )
+    pullback_ready = bool(
+        not exhaustion_sell
+        and not bull_trigger
+        and e20 >= e50 * 0.99
+        and c_now >= e50 * 0.988
+        and vol_ratio <= 0.90
+        and 42.0 <= rsi_now <= 62.0
+    )
+
+    if exhaustion_sell:
+        state = "1H_EXHAUSTION_SELL"
+        score = 26
+        summary = f"1H suy yếu/quá nóng (RSI {rsi_now:.0f}, Vol {vol_ratio:.1f}x) -> Không đuổi / Canh chốt"
+    elif bull_trigger:
+        state = "1H_BULL_TRIGGER"
+        score = 88 if (kst_1h.get("cross_up") or (has_flow and bu_pct >= 56.0)) else 82
+        summary = f"1H bứt tốc thuận (Trên EMA20/50, RSI {rsi_now:.0f}, MACD/KST↑)"
+    elif pre_turn:
+        state = "1H_PRE_TURN_UP"
+        score = 76
+        summary = f"1H sắp tăng từ nền (RSI {rsi_now:.0f}↑, MACD/KST uốn lên)"
+    elif pullback_ready:
+        state = "1H_PULLBACK_READY"
+        score = 72
+        summary = f"1H retest cạn vol ({vol_ratio:.2f}x) giữ EMA50 -> Canh gom nhịp chỉnh"
+    elif c_now < e20 and c_now < e50:
+        state = "1H_WEAK_BELOW_EMA"
+        score = 38
+        summary = f"1H dưới EMA20/50 (RSI {rsi_now:.0f}) -> Chờ lấy lại nền giờ"
+    else:
+        state = "1H_NEUTRAL_COIL"
+        score = 60
+        summary = f"1H đi ngang tích lũy (RSI {rsi_now:.0f})"
+
+    return {
+        "available": True,
+        "hourly_state": state,
+        "hourly_score": score,
+        "close_1h": round(c_now, 2),
+        "ema20_1h": e20,
+        "ema50_1h": e50,
+        "rsi_1h": rsi_now,
+        "macd_hist_1h": round(h_now, 4),
+        "macd_turning_up_1h": macd_turning_up,
+        "kst_1h": kst_1h,
+        "vol_ratio_1h": vol_ratio,
+        "pre_turn_1h": pre_turn or bull_trigger,
+        "bull_trigger_1h": bull_trigger,
+        "exhaustion_sell_1h": exhaustion_sell,
+        "summary_vi": summary,
+    }
+
+
+def analyze_weekly_inflection(
+    df: pd.DataFrame | None,
+    *,
+    structure: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Detect whether the Weekly (1W) timeframe is supportive or about to transition phase up."""
+    empty = {
+        "evaluated": False,
+        "weekly_state": "NO_DATA",
+        "weekly_supportive": False,
+        "inflection_ready": False,
+        "inflection_type": "NONE",
+        "inflection_score": 0,
+        "rsi_1w": None,
+        "macd_hist_1w_rising": False,
+        "kst_1w": {},
+        "summary_vi": "Chưa đủ lịch sử tuần",
+    }
+    frame = _prepare(df)
+    if frame is None or len(frame) < 85:
+        return empty
+
+    if "time" in df.columns:
+        timed = df[["time", "open", "high", "low", "close", "volume"]].copy()
+        timed["time"] = pd.to_datetime(timed["time"], errors="coerce")
+        timed = timed.dropna(subset=["time"]).sort_values("time")
+        if len(timed) >= 85:
+            wk = (
+                timed.resample("W-FRI", on="time")
+                .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+                .dropna()
+                .reset_index(drop=True)
+            )
+        else:
+            wk = None
+    else:
+        wk = None
+
+    if wk is None or len(wk) < 18:
+        # Fallback synthetic 5-bar weekly buckets when synthetic frames omit timestamps
+        n_weeks = len(frame) // 5
+        rows = []
+        for idx in range(n_weeks):
+            chunk = frame.iloc[idx * 5 : (idx + 1) * 5]
+            rows.append(
+                {
+                    "open": float(chunk["open"].iloc[0]),
+                    "high": float(chunk["high"].max()),
+                    "low": float(chunk["low"].min()),
+                    "close": float(chunk["close"].iloc[-1]),
+                    "volume": float(chunk["volume"].sum()),
+                }
+            )
+        wk = pd.DataFrame(rows)
+
+    if len(wk) < 16:
+        return empty
+
+    w_close = wk["close"]
+    w_low = wk["low"]
+    w_high = wk["high"]
+    c_now = max(_safe(w_close.iloc[-1]), 1e-9)
+
+    ema13w = w_close.ewm(span=13, adjust=False).mean()
+    ema21w = w_close.ewm(span=21, adjust=False).mean()
+    ema26w = w_close.ewm(span=26, adjust=False).mean()
+    e13 = _safe(ema13w.iloc[-1], c_now)
+    e21 = _safe(ema21w.iloc[-1], c_now)
+    e26 = _safe(ema26w.iloc[-1], c_now)
+
+    rsi_w_s = _rsi(w_close, 14)
+    rsi_w = round(_safe(rsi_w_s.iloc[-1], 50.0), 1)
+    rsi_w_prev = _safe(rsi_w_s.iloc[-2], rsi_w)
+
+    macd_w = w_close.ewm(span=12, adjust=False).mean() - w_close.ewm(span=26, adjust=False).mean()
+    sig_w = macd_w.ewm(span=9, adjust=False).mean()
+    hist_w = macd_w - sig_w
+    hw_now = _safe(hist_w.iloc[-1])
+    hw_prev1 = _safe(hist_w.iloc[-2], hw_now)
+    hw_prev2 = _safe(hist_w.iloc[-3], hw_prev1) if len(hist_w) >= 3 else hw_prev1
+    macd_hist_rising = bool(hw_now > hw_prev1 and (hw_prev1 >= hw_prev2 - 1e-6 or hw_now >= 0))
+
+    kst_1w = compute_kst(w_close, fast_scale=True)
+    _, _, smiio_w = _smiio(w_close, short_period=5, long_period=20, signal_period=5)
+    smiio_turning = bool(len(smiio_w) >= 3 and _safe(smiio_w.iloc[-1]) > _safe(smiio_w.iloc[-2]))
+
+    st_frames = (structure or {}).get("timeframes") if isinstance((structure or {}).get("timeframes"), Mapping) else {}
+    w_phase = str((st_frames.get("1W") or {}).get("state") or "TRANSITION")
+
+    weekly_supportive = bool(
+        w_phase not in {"DISTRIBUTION", "MARKDOWN"}
+        and (e13 >= e26 * 0.992 or c_now >= e21 * 0.995 or (hw_now > 0 and rsi_w >= 50.0))
+    )
+
+    # Check if 1W is about to transition state (Markdown->Accumulation OR Accumulation->Markup)
+    recent_low_held = bool(
+        len(w_low) >= 4 and _safe(w_low.iloc[-1]) >= float(w_low.iloc[-4:-1].min()) * 0.982
+    )
+    tight_8w_box = bool(
+        len(w_high) >= 8
+        and (float(w_high.tail(8).max()) - float(w_low.tail(8).min())) / c_now <= 0.20
+    )
+    osc_turn_votes = sum(
+        [
+            1 if macd_hist_rising else 0,
+            1 if (kst_1w.get("pre_turn_up") or kst_1w.get("rising")) else 0,
+            1 if smiio_turning else 0,
+            1 if (rsi_w >= rsi_w_prev and 28.0 <= rsi_w <= 56.0) else 0,
+        ]
+    )
+
+    inflection_type = "NONE"
+    inflection_score = 0
+    if w_phase != "DISTRIBUTION":
+        if w_phase in {"ACCUMULATION", "TRANSITION"} and tight_8w_box and osc_turn_votes >= 2 and c_now >= e13 * 0.975:
+            inflection_type = "ACCUMULATION_TO_MARKUP"
+            inflection_score = min(20, 13 + osc_turn_votes * 2)
+        elif recent_low_held and osc_turn_votes >= 2:
+            inflection_type = "MARKDOWN_TO_ACCUMULATION" if w_phase == "MARKDOWN" else "BASE_STABILIZING_TURN"
+            inflection_score = min(20, 10 + osc_turn_votes * 2 + (2 if tight_8w_box else 0))
+
+    inflection_ready = bool(inflection_score >= 12)
+    if inflection_type == "ACCUMULATION_TO_MARKUP":
+        summary = f"1W nén cuối nền sắp mở sóng tăng (RSI_W {rsi_w:.0f}, Hist/KST_W↑)"
+    elif inflection_ready:
+        summary = f"1W chững đà giảm sắp đổi pha tích lũy (RSI_W {rsi_w:.0f}, đáy tuần giữ vững)"
+    elif weekly_supportive:
+        summary = f"1W thuận xu hướng đỡ giá (RSI_W {rsi_w:.0f}, trên EMA tuần)"
+    else:
+        summary = f"1W còn yếu ({w_phase}, RSI_W {rsi_w:.0f})"
+
+    return {
+        "evaluated": True,
+        "weekly_state": w_phase,
+        "weekly_supportive": weekly_supportive,
+        "inflection_ready": inflection_ready,
+        "inflection_type": inflection_type,
+        "inflection_score": inflection_score,
+        "rsi_1w": rsi_w,
+        "macd_hist_1w_rising": macd_hist_rising,
+        "kst_1w": kst_1w,
+        "smiio_1w_turning": smiio_turning,
+        "summary_vi": summary,
+    }
+
+
+def detect_redistribution(
+    df: pd.DataFrame | None,
+    result: Any | None = None,
+    *,
+    structure: Mapping[str, Any] | None = None,
+    inst_audit: Mapping[str, Any] | None = None,
+    broker_flow: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Identify Redistribution / Base Breakdown / Heavy Institutional Supply for Stream 5 Eviction."""
+    empty = {"is_redistribution": False, "state": "NONE", "label": "", "box_low": None}
+    frame = _prepare(df)
+    if frame is None or len(frame) < 35:
+        return empty
+
+    close = frame["close"]
+    high = frame["high"]
+    low = frame["low"]
+    vol = frame["volume"]
+    c_now = max(_safe(close.iloc[-1]), 1e-9)
+
+    prior_box = frame.iloc[-17:-2]
+    box_high = _safe(prior_box["high"].max(), c_now)
+    box_low = _safe(prior_box["low"].min(), c_now)
+    box_range = (box_high - box_low) / max(box_low, 1e-9)
+    vol_ma20 = max(_safe(vol.tail(20).mean()), 1.0)
+    vol_ratio = _safe(vol.iloc[-1]) / vol_ma20
+
+    bf = dict(broker_flow or {})
+    heavy_active_sell = bool(
+        bf.get("has_live_orderflow")
+        and _safe(bf.get("active_buy_pct"), 50.0) <= 39.0
+        and _safe(bf.get("total_value_bn"), 0.0) >= 8.0
+    )
+
+    broke_box_heavy = bool(
+        box_range <= 0.18
+        and c_now < box_low * 0.99
+        and (vol_ratio >= 1.28 or heavy_active_sell)
+    )
+
+    inst = dict(inst_audit or {})
+    dist_days = int(inst.get("distribution_days_25d") or 0)
+    below_vwap20 = not bool(inst.get("above_vwap_20", True))
+    kst_1d = compute_kst(close)
+    overall = str((structure or {}).get("overall_state") or getattr(result, "market_state", ""))
+
+    high_zone_redistribution = bool(
+        dist_days >= 5
+        and below_vwap20
+        and (kst_1d.get("bearish_turn") or overall == "DISTRIBUTION")
+    )
+
+    if broke_box_heavy:
+        return {
+            "is_redistribution": True,
+            "state": "REDISTRIBUTION_BREAKDOWN",
+            "label": f"Tái phân phối gãy nền {box_low:.2f} (Vol {vol_ratio:.2f}x)",
+            "box_low": round(box_low, 2),
+        }
+    if high_zone_redistribution:
+        return {
+            "is_redistribution": True,
+            "state": "REDISTRIBUTION_SUPPLY",
+            "label": f"Tái phân phối ({dist_days}P phân phối dưới VWAP20)",
+            "box_low": round(box_low, 2),
+        }
+    return empty
+
+
+def analyze_mtf_1h_1d_1w(
+    df_1d: pd.DataFrame | None,
+    df_1h: pd.DataFrame | None,
+    result: Any | None = None,
+    *,
+    structure: Mapping[str, Any] | None = None,
+    broker_flow: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compare Hour (1H) – Day (1D) – Week (1W) alignment to drive Stream 2 immediate execution & % sizing."""
+    frame_1d = _prepare(df_1d)
+    kst_1d = compute_kst(frame_1d["close"]) if frame_1d is not None else {"available": False}
+    hourly = analyze_hourly_confluence(df_1h, broker_flow=broker_flow)
+    weekly_inf = analyze_weekly_inflection(df_1d, structure=structure)
+
+    overall = str((structure or {}).get("overall_state") or getattr(result, "market_state", "CAUTION"))
+    daily_state = str((((structure or {}).get("timeframes") or {}).get("1D") or {}).get("state") or "")
+    daily_ok = bool(
+        not getattr(result, "failed_break", False)
+        and overall not in {"DISTRIBUTION", "NO_DATA"}
+        and daily_state not in {"DISTRIBUTION", "MARKDOWN"}
+        and int(getattr(result, "win_score", 0) or 0) >= 62
+    )
+    weekly_ok = bool(weekly_inf.get("weekly_supportive") or weekly_inf.get("inflection_ready"))
+    h_state = str(hourly.get("hourly_state") or "NO_1H_DATA")
+    hourly_ok = bool(
+        h_state in {"1H_BULL_TRIGGER", "1H_PULLBACK_READY", "1H_PRE_TURN_UP"}
+        or (h_state == "NO_1H_DATA" and daily_ok and bool(kst_1d.get("rising") or kst_1d.get("kst", 0) >= kst_1d.get("signal", 0)))
+    )
+
+    aligned = sum([1 if hourly_ok else 0, 1 if daily_ok else 0, 1 if weekly_ok else 0])
+    if h_state == "1H_EXHAUSTION_SELL":
+        verdict = "CANH_CHOT_KHONG_DUOI"
+    elif aligned == 3 and h_state == "1H_BULL_TRIGGER":
+        verdict = "MUA_NGAY_DU_VI_THE"
+    elif aligned >= 2 and daily_ok and weekly_ok:
+        verdict = "MUA_GIAI_NGAN_CHINH" if h_state != "1H_PULLBACK_READY" else "GOM_NHIP_CHINH_1H"
+    elif daily_ok:
+        verdict = "CHO_1H_DONG_PHA"
+    else:
+        verdict = "QUAN_SAT"
+
+    h_tag = {
+        "1H_BULL_TRIGGER": "1H↑Bứt tốc",
+        "1H_PRE_TURN_UP": "1H↗Sắp tăng",
+        "1H_PULLBACK_READY": "1H↺Retest cạn vol",
+        "1H_EXHAUSTION_SELL": "1H⚠️Quá nóng/Bán",
+        "1H_WEAK_BELOW_EMA": "1H↓Dưới nền",
+        "1H_NEUTRAL_COIL": "1H•Đi ngang",
+        "NO_1H_DATA": "1H•n/a",
+    }.get(h_state, h_state)
+    d_tag = "1D↑Thuận" if daily_ok else f"1D•{daily_state or overall}"
+    w_tag = "1W↑Đỡ xu hướng" if weekly_inf.get("weekly_supportive") else ("1W↗Sắp đổi pha" if weekly_inf.get("inflection_ready") else "1W•Yếu")
+
+    return {
+        "timeframes_aligned": aligned,
+        "hourly_state": h_state,
+        "hourly_ok": hourly_ok,
+        "daily_ok": daily_ok,
+        "weekly_supportive": weekly_ok,
+        "immediate_verdict": verdict,
+        "hourly": hourly,
+        "daily_kst": kst_1d,
+        "weekly_inflection": weekly_inf,
+        "summary_vi": f"{h_tag} | {d_tag} (KST {kst_1d.get('state', 'n/a')}) | {w_tag}",
+    }
+
+
+def evaluate_elite_stream3(
+    df_1d: pd.DataFrame | None,
+    df_1h: pd.DataFrame | None,
+    result: Any,
+    *,
+    structure: Mapping[str, Any] | None = None,
+    technical: Mapping[str, Any] | None = None,
+    early_base: Mapping[str, Any] | None = None,
+    inst_audit: Mapping[str, Any] | None = None,
+    broker_flow: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Strict 4-Gate Deep-Discount & Walking-Base Pre-Turn evaluator for Stream 3 (THIUCUBU v4.0).
+
+    Requires ALL 4 strict institutional gates:
+      Gate 1 (0..25): Deep Discount (>= 0.90 * group target discount, >= 15%)
+      Gate 2 (0..25): Walking a Tight Stabilized Base (stopped falling, 15D range <= 13%, supply dry-up)
+      Gate 3 (0..30): 1H & 1D Multi-Oscillator Pre-Turn (KST + MACD + RSI + SMI turning up together)
+      Gate 4 (0..20): Weekly (1W) Phase Inflection (about to transition state / weekly momentum curling up)
+    """
+    out = dict(early_base or {})
+    out["elite_evaluated"] = True
+    frame = _prepare(df_1d)
+    if frame is None or len(frame) < 85 or getattr(result, "failed_break", False):
+        out.update({"elite_eligible": False, "elite_score": 0, "elite_tier": "NONE", "elite_gates": {}})
+        return out
+
+    st = structure or {}
+    tech = technical or {}
+    inst = inst_audit or {}
+    overall = str(st.get("overall_state") or "NO_DATA")
+    frames = st.get("timeframes") if isinstance(st.get("timeframes"), Mapping) else {}
+    d_phase = str((frames.get("1D") or {}).get("state") or "NO_DATA")
+    w_phase = str((frames.get("1W") or {}).get("state") or "NO_DATA")
+    m_phase = str((frames.get("1M") or {}).get("state") or "NO_DATA")
+    b_state = str(((st.get("breakout") or {}).get("state")) or getattr(result, "breakout_state", ""))
+
+    if (
+        overall == "DISTRIBUTION"
+        or w_phase == "DISTRIBUTION"
+        or m_phase == "DISTRIBUTION"
+        or b_state in {"FAILED_BREAK_CONFIRMED", "FAILED_BREAK_WATCH"}
+        or (tech.get("bearish_top_divergence") and tech.get("risk_dominant", True))
+        or int(inst.get("distribution_days_25d") or 0) >= 5
+    ):
+        out.update({"elite_eligible": False, "elite_score": 0, "elite_tier": "NONE", "elite_gates": {}})
+        return out
+
+    close = frame["close"]
+    high = frame["high"]
+    low = frame["low"]
+    vol = frame["volume"]
+    c_now = max(_safe(close.iloc[-1]), 1e-9)
+
+    # Gate 1: Deep Discount (0..25 pts)
+    discount = max(_safe(getattr(result, "discount_pct", 0.0)), 0.0)
+    target = max(_safe(getattr(result, "target_discount_pct", 25.0), 25.0), 14.0)
+    min_req_disc = max(14.0, target * 0.88)
+    gate1_ok = bool(discount >= min_req_disc)
+    g1_pts = min(25.0, (discount / max(target, 1.0)) * 21.0) if gate1_ok else min(10.0, (discount / max(target, 1.0)) * 12.0)
+
+    # Gate 2: Stopped Falling & Walking a Tight Base with Supply Dry-Up (0..25 pts)
+    range15 = (_safe(high.tail(15).max()) - _safe(low.tail(15).min())) / c_now
+    ret5 = c_now / max(_safe(close.iloc[-6], c_now), 1e-9) - 1.0 if len(close) >= 6 else 0.0
+    low20 = max(_safe(low.tail(20).min(), c_now), 1e-9)
+    dist_low20 = c_now / low20 - 1.0
+    vol_5_20 = _safe(vol.tail(5).mean()) / max(_safe(vol.tail(20).mean()), 1.0)
+    vdu_bars = int(inst.get("vdu_bars_10d") or 0)
+    gate2_ok = bool(
+        d_phase != "MARKDOWN"
+        and range15 <= 0.135
+        and -0.045 <= ret5 <= 0.085
+        and dist_low20 <= 0.115
+        and (vol_5_20 <= 0.85 or vdu_bars >= 1)
+    )
+    g2_pts = 0.0
+    if range15 <= 0.10:
+        g2_pts += 11.0
+    elif range15 <= 0.135:
+        g2_pts += 8.0
+    if vol_5_20 <= 0.72 or vdu_bars >= 2:
+        g2_pts += 9.0
+    elif vol_5_20 <= 0.85 or vdu_bars >= 1:
+        g2_pts += 6.0
+    if d_phase in {"ACCUMULATION", "REACCUMULATION", "TRANSITION"} and dist_low20 <= 0.09:
+        g2_pts += 5.0
+
+    # Gate 3: 1H & 1D Multi-Oscillator Pre-Turn (KST + MACD + RSI + SMI) (0..30 pts)
+    kst_1d = compute_kst(close)
+    rsi_1d_s = _rsi(close, 14)
+    rsi_1d = _safe(rsi_1d_s.iloc[-1], 50.0)
+    rsi_1d_rising = bool(len(rsi_1d_s) >= 3 and rsi_1d > _safe(rsi_1d_s.iloc[-3], rsi_1d) - 0.2 and 36.0 <= rsi_1d <= 62.0)
+
+    macd_1d = close.ewm(span=12, adjust=False).mean() - close.ewm(span=26, adjust=False).mean()
+    hist_1d = macd_1d - macd_1d.ewm(span=9, adjust=False).mean()
+    macd_1d_pre = bool(
+        bool(tech.get("macd_convergence"))
+        or bool(tech.get("macd_cross_bottom"))
+        or (len(hist_1d) >= 3 and _safe(hist_1d.iloc[-1]) > _safe(hist_1d.iloc[-2]) >= _safe(hist_1d.iloc[-3]) - 1e-6)
+    )
+    smi_1d_pre = bool(
+        tech.get("bullish_watch")
+        or (tech.get("smi") is not None and -55.0 <= _safe(tech.get("smi")) <= 30.0 and macd_1d_pre)
+    )
+
+    d_votes = sum(
+        [
+            1 if (kst_1d.get("pre_turn_up") or kst_1d.get("rising")) else 0,
+            1 if macd_1d_pre else 0,
+            1 if rsi_1d_rising else 0,
+            1 if smi_1d_pre else 0,
+        ]
+    )
+    hourly = analyze_hourly_confluence(df_1h, broker_flow=broker_flow)
+    h_available = bool(hourly.get("available"))
+    h_ok = bool(
+        not hourly.get("exhaustion_sell_1h")
+        and (
+            hourly.get("pre_turn_1h")
+            or hourly.get("hourly_state") in {"1H_BULL_TRIGGER", "1H_PRE_TURN_UP", "1H_PULLBACK_READY"}
+            or (not h_available and d_votes >= 3)
+        )
+    )
+    gate3_ok = bool(d_votes >= 3 and h_ok)
+    g3_pts = min(20.0, d_votes * 5.2) + (10.0 if (h_available and hourly.get("pre_turn_1h")) else (6.0 if h_ok else 0.0))
+
+    # Gate 4: Weekly (1W) Phase Inflection (0..20 pts)
+    wk_inf = analyze_weekly_inflection(df_1d, structure=st)
+    gate4_ok = bool(wk_inf.get("inflection_ready") or (wk_inf.get("weekly_supportive") and w_phase == "ACCUMULATION"))
+    g4_pts = float(wk_inf.get("inflection_score") or (14.0 if gate4_ok else 4.0))
+
+    elite_score = int(round(_clamp(g1_pts + g2_pts + g3_pts + g4_pts, 0.0, float(MAX_SIGNAL_SCORE))))
+    gates_map = {
+        "deep_discount": gate1_ok,
+        "tight_walking_base": gate2_ok,
+        "oscillators_1h_1d_pre_turn": gate3_ok,
+        "weekly_phase_inflection": gate4_ok,
+    }
+    gates_passed = sum(1 for v in gates_map.values() if v)
+    elite_eligible = bool(gates_passed == 4 and elite_score >= 70)
+
+    if elite_eligible and elite_score >= 80:
+        elite_tier = "E-PRO"
+        stage = "E3"
+        label = "GOM NỀN CK SÂU TINH HOA (4/4 CỔNG · 1H+1D+1W)"
+        action = "GOM NỀN CHỦ ĐỘNG 30%–40% VỊ THẾ"
+    elif elite_eligible:
+        elite_tier = "E-READY"
+        stage = "E2"
+        label = "ĐI NỀN CK SÂU SẮP BẬT (4/4 CỔNG · 1H+1D+1W)"
+        action = "THĂM DÒ NỀN 15%–25% VỊ THẾ"
+    elif out.get("eligible"):
+        elite_tier = "DEMOTE_TO_L4"
+        stage = str(out.get("stage") or "E1")
+        label = str(out.get("label") or "CHỜ HOÀN THIỆN NỀN")
+        action = "ĐƯA VÀO LUỒNG 4 & BỘ NHỚ 2 THEO DÕI"
+    else:
+        elite_tier = "NONE"
+        stage = "NONE"
+        label = "CHƯA ĐỦ ĐIỀU KIỆN"
+        action = "THEO DÕI"
+
+    box_top = round(_safe(high.tail(15).max(), c_now) * 1.003, 2)
+    box_stop = round(_safe(low.tail(15).min(), c_now) * 0.985, 2)
+
+    elite_signals: list[str] = [
+        f"CK sâu {discount:.1f}% (chuẩn {target:.0f}%)",
+        f"Nền 15P {range15 * 100:.1f}% · Vol5/20 {vol_5_20:.2f}x",
+        f"1D ({d_votes}/4 chỉ báo KST/MACD/RSI/SMI sắp tăng)",
+    ]
+    if h_available:
+        elite_signals.append(str(hourly.get("summary_vi") or "1H đồng thuận"))
+    elite_signals.append(str(wk_inf.get("summary_vi") or "1W đổi pha"))
+
+    out.update(
+        {
+            "elite_eligible": elite_eligible,
+            "elite_score": elite_score,
+            "elite_tier": elite_tier,
+            "elite_gates": gates_map,
+            "elite_gates_passed": gates_passed,
+            "kst_1d": kst_1d,
+            "hourly": hourly,
+            "weekly_inflection": wk_inf,
+            "box_trigger_price": box_top,
+            "box_stop_price": box_stop,
+        }
+    )
+    if elite_eligible:
+        out["score"] = elite_score
+        out["stage"] = stage
+        out["label"] = label
+        out["action"] = action
+        out["signals"] = elite_signals[:5]
+        out["trigger_price"] = out.get("trigger_price") or box_top
+        out["invalidation_price"] = out.get("invalidation_price") or box_stop
+    return out

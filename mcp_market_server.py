@@ -14,11 +14,14 @@ import argparse
 import json
 import logging
 import sys
+import time
 from pathlib import Path
 from typing import Any, Mapping
 
 import broker_intel
+import fetcher
 import macro_catalyst
+import memory_engine
 import report_streams
 import scan
 
@@ -172,6 +175,50 @@ MCP_TOOLS: list[dict[str, Any]] = [
                 "require_strict_conviction": {"type": "boolean", "default": False},
                 "require_positive_foreign": {"type": "boolean", "default": False},
                 "limit": {"type": "integer", "default": 12},
+            },
+        },
+    },
+    {
+        "name": "get_dual_memory_state",
+        "description": (
+            "Xem toàn bộ trạng thái Hệ Thống 2 Bộ Nhớ (THIUCUBU v4.0): Bộ nhớ 1 (Danh mục nắm giữ & ngành), "
+            "Bộ nhớ 2 (Cổ lọc tạm từ Luồng 4 để Luồng 2 & 3 soi sâu 1H–1D–1W), danh sách mã vừa bị Luồng 5 xóa/khóa, "
+            "và Hạn mức ngân sách % NAV mua mới khả dụng."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+        },
+    },
+    {
+        "name": "analyze_mtf_1h_1d_1w",
+        "description": (
+            "Phân tích so sánh đồng thuận 3 khung thời gian Giờ (1H) – Ngày (1D) – Tuần (1W) kèm chỉ báo KST, MACD, RSI, "
+            "4 cổng gom sớm chiết khấu sâu và quyết định chính xác % Vào Tiền (% vị thế & % NAV) cho 1 hoặc danh sách mã."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "symbols": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Danh sách mã cổ phiếu (VD: ['FPT', 'HPG', 'SSI'])",
+                },
+                "live_fetch": {"type": "boolean", "default": True},
+            },
+            "required": ["symbols"],
+        },
+    },
+    {
+        "name": "benchmark_data_channels",
+        "description": (
+            "Đo tốc độ phản hồi thực tế (ms) và kiểm tra trạng thái Circuit Breaker của toàn bộ kênh dữ liệu Read-Only: "
+            "SSI (1D, 1H & Bảng điện 3 sàn), DNSE (1D & 1H), VCI (1D & 1H), KBS (1D), FiinQuant, TCBS và Vĩ mô Quốc tế."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "default": "FPT"},
             },
         },
     },
@@ -337,6 +384,99 @@ def handle_tool_call(name: str, arguments: Mapping[str, Any] | None = None) -> d
             "candidates": candidates[:limit],
         }
 
+    if name == "get_dual_memory_state":
+        alerts = scan.json_load(Path("data/session_alerts_latest.json"), {})
+        reg_obj = alerts.get("market_regime") if isinstance(alerts, Mapping) else {"regime": regime}
+        sys_obj = alerts.get("systemic_regime") if isinstance(alerts, Mapping) else {}
+        p_mem = memory_engine.inspect_portfolio_memory(None, results_map)
+        c_mem = memory_engine.load_candidate_memory()
+        budget = memory_engine.compute_capital_budget(reg_obj, sys_obj, p_mem)
+        return {
+            "account_safety": macro_catalyst.verify_account_safety(),
+            "portfolio_memory_1": p_mem,
+            "candidate_memory_2": c_mem,
+            "capital_allocation_budget": budget,
+        }
+
+    if name == "analyze_mtf_1h_1d_1w":
+        raw_syms = args.get("symbols") or []
+        syms = [str(s).strip().upper() for s in raw_syms if str(s).strip()][:12]
+        if not syms:
+            raise ValueError("Missing required argument: symbols")
+        live_fetch = bool(args.get("live_fetch", True))
+        analyses = []
+        for sym in syms:
+            deep = broker_intel.deep_analyze_symbol(
+                sym,
+                results=results_map,
+                metrics=metrics_map,
+                live_fetch=live_fetch,
+            )
+            analyses.append(
+                {
+                    "symbol": sym,
+                    "close": deep.get("close"),
+                    "scores": deep.get("scores"),
+                    "mtf_1h_1d_1w": deep.get("mtf_1h_1d_1w_confluence"),
+                    "elite_stream3_4gate": deep.get("elite_stream3_4gate"),
+                    "entry_capital_sizing": deep.get("entry_capital_sizing"),
+                    "broker_orderflow_summary": (deep.get("broker_orderflow_ssi_tcbs") or {}).get("summary_vi"),
+                }
+            )
+        return {
+            "regime": regime,
+            "count": len(analyses),
+            "analyses": analyses,
+        }
+
+    if name == "benchmark_data_channels":
+        sym = str(args.get("symbol") or "FPT").strip().upper()
+        benchmarks: dict[str, Any] = {}
+        for src in ("DNSE", "SSI", "VCI", "KBS"):
+            t0 = time.perf_counter()
+            try:
+                df_1d = fetcher.fetch_source_history(src, sym, "2026-08-01", "2026-12-08", resolution="1D")
+                benchmarks[f"{src}_1D"] = {
+                    "ok": True,
+                    "bars": len(df_1d),
+                    "last_close": float(df_1d["close"].iloc[-1]),
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                }
+            except Exception as exc:
+                benchmarks[f"{src}_1D"] = {
+                    "ok": False,
+                    "error": str(exc)[:160],
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                }
+        for src in ("DNSE", "SSI", "VCI"):
+            t0 = time.perf_counter()
+            try:
+                df_1h = fetcher.fetch_source_history(src, sym, "2026-10-25", "2026-12-08", resolution="1H")
+                benchmarks[f"{src}_1H"] = {
+                    "ok": True,
+                    "bars": len(df_1h),
+                    "last_close": float(df_1h["close"].iloc[-1]),
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                }
+            except Exception as exc:
+                benchmarks[f"{src}_1H"] = {
+                    "ok": False,
+                    "error": str(exc)[:160],
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                }
+        t0 = time.perf_counter()
+        board = broker_intel.fetch_ssi_bulk_orderflow([sym], force_refresh=True)
+        benchmarks["SSI_BULK_3_EXCHANGES"] = {
+            "ok": sym in board,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+        }
+        return {
+            "symbol": sym,
+            "account_safety": macro_catalyst.verify_account_safety(),
+            "benchmarks": benchmarks,
+            "provider_health_registry": fetcher.PROVIDER_HEALTH.snapshot(),
+        }
+
     raise ValueError(f"Unknown MCP tool: {name}")
 
 
@@ -357,7 +497,7 @@ def handle_jsonrpc_request(request: Mapping[str, Any]) -> dict[str, Any] | None:
                 "capabilities": {"tools": {}},
                 "serverInfo": {
                     "name": "thiucubu-readonly-market-mcp",
-                    "version": "3.0.0",
+                    "version": "4.0.0",
                 },
             },
         }

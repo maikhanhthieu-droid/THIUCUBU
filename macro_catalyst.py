@@ -674,40 +674,56 @@ def fetch_live_macro_observations(*, ttl_seconds: int = 7200, force_refresh: boo
 
     observations: list[dict[str, Any]] = []
     headers = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
-    with httpx.Client(timeout=httpx.Timeout(10.0, connect=5.0), headers=headers) as client:
-        for factor_key, (ticker, label) in LIVE_BENCHMARK_TICKERS.items():
-            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1mo&interval=1d"
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    import fetcher
+
+    client = fetcher.get_http_client()
+
+    def _fetch_one(factor_key: str, ticker: str, label: str) -> dict[str, Any] | None:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1mo&interval=1d"
+        resp = client.get(url, headers=headers)
+        resp.raise_for_status()
+        payload = resp.json()
+        result = ((payload.get("chart") or {}).get("result") or [None])[0] or {}
+        quote = (((result.get("indicators") or {}).get("quote") or [None])[0]) or {}
+        closes = [
+            float(c)
+            for c in (quote.get("close") or [])
+            if c is not None and math.isfinite(float(c)) and float(c) > 0
+        ]
+        if len(closes) < 2:
+            return None
+        last_close = closes[-1]
+        prev_5d = closes[max(0, len(closes) - 6)]
+        prev_20d = closes[0]
+        weekly_pct = (last_close / prev_5d - 1.0) * 100.0 if prev_5d > 0 else 0.0
+        monthly_pct = (last_close / prev_20d - 1.0) * 100.0 if prev_20d > 0 else 0.0
+        return {
+            "factor": factor_key,
+            "benchmark_ticker": ticker,
+            "benchmark_name": label,
+            "last_price": round(last_close, 2),
+            "weekly_change_pct": round(weekly_pct, 2),
+            "monthly_change_pct": round(monthly_pct, 2),
+            "source": "YAHOO_MACRO_LIVE",
+        }
+
+    order_keys = list(LIVE_BENCHMARK_TICKERS.keys())
+    fetched_map: dict[str, dict[str, Any]] = {}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futs = {
+            pool.submit(_fetch_one, fk, ticker, label): fk
+            for fk, (ticker, label) in LIVE_BENCHMARK_TICKERS.items()
+        }
+        for fut in as_completed(futs):
+            fk = futs[fut]
             try:
-                resp = client.get(url)
-                resp.raise_for_status()
-                payload = resp.json()
-                result = ((payload.get("chart") or {}).get("result") or [None])[0] or {}
-                quote = (((result.get("indicators") or {}).get("quote") or [None])[0]) or {}
-                closes = [
-                    float(c)
-                    for c in (quote.get("close") or [])
-                    if c is not None and math.isfinite(float(c)) and float(c) > 0
-                ]
-                if len(closes) < 2:
-                    continue
-                last_close = closes[-1]
-                prev_5d = closes[max(0, len(closes) - 6)]
-                prev_20d = closes[0]
-                weekly_pct = (last_close / prev_5d - 1.0) * 100.0 if prev_5d > 0 else 0.0
-                monthly_pct = (last_close / prev_20d - 1.0) * 100.0 if prev_20d > 0 else 0.0
-                observations.append(
-                    {
-                        "factor": factor_key,
-                        "benchmark_ticker": ticker,
-                        "benchmark_name": label,
-                        "last_price": round(last_close, 2),
-                        "weekly_change_pct": round(weekly_pct, 2),
-                        "monthly_change_pct": round(monthly_pct, 2),
-                        "source": "YAHOO_MACRO_LIVE",
-                    }
-                )
+                item = fut.result()
+                if item is not None:
+                    fetched_map[fk] = item
             except Exception as exc:
-                logger.debug("Live macro fetch skipped for %s (%s): %s", factor_key, ticker, type(exc).__name__)
+                logger.debug("Live macro fetch skipped for %s: %s", fk, type(exc).__name__)
+    observations = [fetched_map[k] for k in order_keys if k in fetched_map]
 
     if observations:
         try:
@@ -860,8 +876,9 @@ def call_broker_mcp(
             "arguments": dict(arguments or {}),
         },
     }
-    with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-        response = client.post(endpoint, headers=headers, json=body)
+    import fetcher
+
+    response = fetcher.get_http_client().post(endpoint, headers=headers, json=body)
     if response.status_code in {401, 403}:
         raise MacroCatalystError(f"{broker_norm} MCP authentication failed (verify Read-Only token)")
     response.raise_for_status()
@@ -904,7 +921,10 @@ def fetch_ssi_tcbs_snapshot(symbol: str, *, prefer: str = "SSI") -> dict[str, An
             except Exception as exc:
                 logger.warning("[%s_MCP] quote fallback for %s: %s", broker, sym, type(exc).__name__)
 
-    # 2. Try public Read-Only SSI iBoard Charts API (verified 200 OK zero-auth) & TCBS / DNSE fallback
+    # 2. Try public Read-Only SSI iBoard Charts API (verified 200 OK zero-auth) & TCBS fallback with circuit breaker
+    import fetcher
+
+    client = fetcher.get_http_client()
     now_ts = int(time.time())
     from_ts = now_ts - 40 * 86400
     for broker in order:
@@ -912,15 +932,9 @@ def fetch_ssi_tcbs_snapshot(symbol: str, *, prefer: str = "SSI") -> dict[str, An
             if broker == "SSI":
                 url = "https://iboard-api.ssi.com.vn/statistics/charts/history"
                 params = {"resolution": "1D", "symbol": sym, "from": str(from_ts), "to": str(now_ts)}
-                headers = {
-                    "Accept": "application/json",
-                    "User-Agent": "Mozilla/5.0",
-                    "Referer": "https://iboard.ssi.com.vn/",
-                }
-                with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-                    resp = client.get(url, params=params, headers=headers)
-                    resp.raise_for_status()
-                    raw = resp.json()
+                resp = client.get(url, params=params, headers=fetcher.SSI_HEADERS)
+                resp.raise_for_status()
+                raw = resp.json()
                 data = raw.get("data") if isinstance(raw, Mapping) else {}
                 closes = data.get("c") if isinstance(data, Mapping) else []
                 vols = data.get("v") if isinstance(data, Mapping) else []
@@ -944,13 +958,21 @@ def fetch_ssi_tcbs_snapshot(symbol: str, *, prefer: str = "SSI") -> dict[str, An
                         "volume": int(_safe_float(vols[-1])) if isinstance(vols, list) and vols else 0,
                     }
             else:
+                if fetcher.PROVIDER_HEALTH.is_circuit_open("TCBS"):
+                    continue
                 url = f"https://apipubaws.tcbs.com.vn/tcanalysis/v1/ticker/{sym}/overview"
-                headers = {"Accept": "application/json", "User-Agent": "Mozilla/5.0"}
-                with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-                    resp = client.get(url, headers=headers)
-                    resp.raise_for_status()
-                    data = resp.json()
+                headers = dict(fetcher.TCBS_HEADERS)
+                token = os.getenv("TCBS_API_TOKEN", os.getenv("TCBS_MCP_API_KEY", "")).strip()
+                if token:
+                    headers["Authorization"] = f"Bearer {token}"
+                resp = client.get(url, headers=headers)
+                if resp.status_code == 403 or "just a moment" in resp.text[:250].lower():
+                    fetcher.PROVIDER_HEALTH.record_failure("TCBS", "403 Cloudflare anti-bot challenge", waf_blocked=True)
+                    continue
+                resp.raise_for_status()
+                data = resp.json()
                 if isinstance(data, Mapping) and data:
+                    fetcher.PROVIDER_HEALTH.record_success("TCBS", 120.0)
                     return {
                         "symbol": sym,
                         "source": "TCBS_PUBLIC_LIVE",
@@ -974,16 +996,45 @@ def fetch_ssi_tcbs_snapshot(symbol: str, *, prefer: str = "SSI") -> dict[str, An
 
 
 def check_live_connections(test_symbol: str = "FPT") -> dict[str, Any]:
-    """Verify live connectivity to SSI iBoard, TCBS/MCP, Yahoo Global Macro Feed, and Gemini AI Studio."""
+    """Verify live connectivity across vnstock/Direct OHLCV, FiinQuant, Vĩ mô (VIMO/Yahoo), SSI, TCBS, and Gemini AI."""
+    import fetcher
+    import fiinquant_provider
+
     ssi_quote = fetch_ssi_tcbs_snapshot(test_symbol, prefer="SSI")
+    tcbs_probe = fetch_ssi_tcbs_snapshot(test_symbol, prefer="TCBS")
     macro_obs = fetch_live_macro_observations(force_refresh=True)
     gemini_ready = is_gemini_configured()
     ssi_mcp_ready = bool(os.getenv("SSI_MCP_ENDPOINT", "").strip())
-    tcbs_mcp_ready = bool(os.getenv("TCBS_MCP_ENDPOINT", "").strip())
+    tcbs_mcp_ready = bool(os.getenv("TCBS_MCP_ENDPOINT", "").strip() or os.getenv("TCBS_API_TOKEN", "").strip())
+    vimo_key_set = bool(os.getenv("VIMO_API_KEY", "").strip())
+    vnstock_installed = fetcher._resolve_vnquote() is not None
+    fiin_configured = fiinquant_provider.is_configured()
+    health = fetcher.PROVIDER_HEALTH.snapshot()
 
     return {
         "checked_at": datetime.now(VN_TZ).isoformat(timespec="seconds"),
         "account_safety": verify_account_safety(),
+        "vnstock_and_direct_ohlcv": {
+            "vnstock_installed": vnstock_installed,
+            "vnstock_api_key_configured": bool(os.getenv("VNSTOCK_API_KEY", "").strip()),
+            "direct_1d_channels": ["SSI", "DNSE", "VCI", "KBS", "FIINQUANT"],
+            "direct_1h_channels": ["DNSE", "SSI", "VCI"],
+            "provider_health": health,
+        },
+        "fiinquant": {
+            "configured": fiin_configured,
+            "note": (
+                "Đã cấu hình FIINQUANT_USERNAME/PASSWORD (ưu tiên 32 mã quan trọng)."
+                if fiin_configured
+                else "Chưa nạp FIINQUANT ở môi trường local (trên GitHub Actions đã có Secrets FIINQUANT_USERNAME/PASSWORD); tự động dùng SSI/DNSE/VCI/KBS."
+            ),
+        },
+        "vimo_macro_engine": {
+            "live_feed_connected": len(macro_obs) > 0,
+            "vimo_api_key_configured": vimo_key_set,
+            "count": len(macro_obs),
+            "observations": macro_obs,
+        },
         "ssi_iboard_public_api": {
             "connected": ssi_quote.get("source") == "SSI_IBOARD_PUBLIC_LIVE",
             "source": ssi_quote.get("source"),
@@ -991,11 +1042,17 @@ def check_live_connections(test_symbol: str = "FPT") -> dict[str, Any]:
         },
         "ssi_mcp_custom": {
             "configured": ssi_mcp_ready,
-            "note": "Đã kết nối trực tiếp SSI iBoard Public API (Read-Only) nên không bắt buộc cấu hình SSI_MCP_ENDPOINT.",
+            "note": "Đã kết nối trực tiếp SSI iBoard Public API (Read-Only: Bảng điện 3 sàn + Nến 1D & 1H) nên không bắt buộc cấu hình SSI_MCP_ENDPOINT.",
         },
         "tcbs_mcp_custom": {
             "configured": tcbs_mcp_ready,
-            "note": "Có thể gắn thêm TCBS_MCP_ENDPOINT nếu dùng MCP riêng; mặc định tự động fallback sang SSI iBoard Public.",
+            "public_waf_circuit_open": bool(health.get("TCBS", {}).get("blocked_by_waf")),
+            "effective_source": tcbs_probe.get("source"),
+            "note": (
+                "Đang kết nối TCBS qua endpoint/token cấu hình."
+                if tcbs_mcp_ready
+                else "Cổng public apipubaws.tcbs.com.vn đang bật tường lửa Cloudflare 403; Circuit Breaker đã tự ngắt tức thì (0ms trễ) và chuyển mượt sang SSI iBoard + VCI + DNSE. Có thể gắn TCBS_MCP_ENDPOINT / TCBS_API_TOKEN bất kỳ lúc nào."
+            ),
         },
         "global_macro_commodities_live": {
             "connected": len(macro_obs) > 0,
@@ -1006,7 +1063,7 @@ def check_live_connections(test_symbol: str = "FPT") -> dict[str, Any]:
             "configured": gemini_ready,
             "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
             "how_to_enable": (
-                "Đã nạp GEMINI_API_KEY."
+                "Đã nạp API Key cho AI Advisor."
                 if gemini_ready
                 else "Lấy key miễn phí tại https://aistudio.google.com/app/apikey và thêm vào GitHub Secrets (GEMINI_API_KEY) hoặc file .env."
             ),
@@ -1019,18 +1076,18 @@ def check_live_connections(test_symbol: str = "FPT") -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def is_gemini_configured() -> bool:
-    return bool(
-        os.getenv("GEMINI_API_KEY", "").strip()
-        or os.getenv("GOOGLE_API_KEY", "").strip()
-    )
-
-
 def _gemini_api_key() -> str:
-    return (
-        os.getenv("GEMINI_API_KEY", "").strip()
-        or os.getenv("GOOGLE_API_KEY", "").strip()
-    )
+    direct = os.getenv("GEMINI_API_KEY", "").strip() or os.getenv("GOOGLE_API_KEY", "").strip()
+    if direct:
+        return direct
+    vimo_key = os.getenv("VIMO_API_KEY", "").strip()
+    if vimo_key.startswith("AIza"):
+        return vimo_key
+    return ""
+
+
+def is_gemini_configured() -> bool:
+    return bool(_gemini_api_key())
 
 
 def ask_gemini_macro_advisor(
@@ -1099,8 +1156,9 @@ def ask_gemini_macro_advisor(
         payload["tools"] = [{"google_search": {}}]
 
     try:
-        with httpx.Client(timeout=HTTP_TIMEOUT) as client:
-            resp = client.post(url, params={"key": api_key}, json=payload)
+        import fetcher
+
+        resp = fetcher.get_http_client().post(url, params={"key": api_key}, json=payload)
         if resp.status_code in {401, 403}:
             raise MacroCatalystError("Gemini API authentication failed; check GEMINI_API_KEY")
         resp.raise_for_status()

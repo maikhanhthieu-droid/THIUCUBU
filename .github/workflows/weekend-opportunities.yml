@@ -80,11 +80,13 @@ jobs:
           VNSTOCK_API_KEY: ${{ secrets.VNSTOCK_API_KEY }}
           FIINQUANT_USERNAME: ${{ secrets.FIINQUANT_USERNAME }}
           FIINQUANT_PASSWORD: ${{ secrets.FIINQUANT_PASSWORD }}
+          VIMO_API_KEY: ${{ secrets.VIMO_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SSI_MCP_ENDPOINT: ${{ secrets.SSI_MCP_ENDPOINT }}
           SSI_MCP_API_KEY: ${{ secrets.SSI_MCP_API_KEY }}
           TCBS_MCP_ENDPOINT: ${{ secrets.TCBS_MCP_ENDPOINT }}
           TCBS_MCP_API_KEY: ${{ secrets.TCBS_MCP_API_KEY }}
+          TCBS_API_TOKEN: ${{ secrets.TCBS_API_TOKEN }}
           WEEKEND_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'full' }}
           WEEKEND_TOP_N: "20"
           WEEKEND_CONVICTION_LIMIT: "2"

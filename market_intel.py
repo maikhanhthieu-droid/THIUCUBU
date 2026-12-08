@@ -489,6 +489,7 @@ def advanced_signal(
     regime: dict[str, Any],
     *,
     broker_flow: Mapping[str, Any] | None = None,
+    df_1h: pd.DataFrame | None = None,
 ) -> dict[str, Any]:
     name = str(regime.get("regime", "UNKNOWN"))
     weekly = weekly_trend(df)
@@ -543,6 +544,7 @@ def advanced_signal(
         adv = max(0, adv - 4)
 
     is_index = symbol.upper() in {"VNINDEX", "^VNINDEX", "VN-INDEX", "VN30", "HNX30"} or result.sector == "Index"
+    structure_dict = structure.to_dict()
     institutional_audit = technical_features.analyze_institutional_strictness(
         df,
         result,
@@ -550,6 +552,30 @@ def advanced_signal(
         weekly=weekly,
         rs=rs,
         trade=trade,
+        broker_flow=broker_flow,
+    )
+    redistribution = technical_features.detect_redistribution(
+        df,
+        result,
+        structure=structure_dict,
+        inst_audit=institutional_audit,
+        broker_flow=broker_flow,
+    )
+    mtf_confluence = technical_features.analyze_mtf_1h_1d_1w(
+        df,
+        df_1h,
+        result,
+        structure=structure_dict,
+        broker_flow=broker_flow,
+    )
+    early_accumulation = technical_features.evaluate_elite_stream3(
+        df,
+        df_1h,
+        result,
+        structure=structure_dict,
+        technical=technical_watch,
+        early_base=early_accumulation,
+        inst_audit=institutional_audit,
         broker_flow=broker_flow,
     )
     if not is_index and institutional_audit.get("evaluated"):
@@ -574,6 +600,14 @@ def advanced_signal(
             "verdict": "INDEX_OR_SHORT_HISTORY",
         }
 
+    if not is_index:
+        if mtf_confluence.get("hourly_state") == "1H_BULL_TRIGGER" and int(mtf_confluence.get("timeframes_aligned") or 0) == 3:
+            adv = min(scoring.MAX_SCORE, adv + 2)
+        elif mtf_confluence.get("hourly_state") == "1H_EXHAUSTION_SELL":
+            adv = max(0, adv - 4)
+        if redistribution.get("is_redistribution"):
+            adv = min(adv, 46)
+
     if result.failed_break:
         adv = min(adv, 38)
     elif structure.breakout.state == "FAILED_BREAK_WATCH":
@@ -595,11 +629,13 @@ def advanced_signal(
         "rs": rs,
         "trade": trade,
         "regime": regime,
-        "market_structure": structure.to_dict(),
+        "market_structure": structure_dict,
         "technical_watch": technical_watch,
         "early_accumulation": early_accumulation,
         "breakout_acceleration": breakout_acceleration,
         "institutional_audit": institutional_audit,
+        "mtf_confluence": mtf_confluence,
+        "redistribution": redistribution,
         "broker_flow": dict(broker_flow) if isinstance(broker_flow, Mapping) else {},
         "data_quality_detail": data_quality_detail,
     }
@@ -610,19 +646,23 @@ def build_market_metrics(
     history_store: dict[str, Any],
     *,
     broker_flows: Mapping[str, Mapping[str, Any]] | None = None,
+    hourly_store: Mapping[str, pd.DataFrame] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     df_index = frame_from_history(history_store, "VNINDEX")
     regime = market_regime(df_index)
     metrics = {}
     flows = broker_flows or {}
+    h_map = hourly_store or {}
     for symbol, result in results.items():
+        sym_u = symbol.upper()
         metrics[symbol] = advanced_signal(
             symbol,
             frame_from_history(history_store, symbol),
             result,
             df_index,
             regime,
-            broker_flow=flows.get(symbol.upper()),
+            broker_flow=flows.get(sym_u),
+            df_1h=h_map.get(sym_u),
         )
     return metrics, regime
 
@@ -953,6 +993,19 @@ def format_advanced_lines(metrics: dict[str, Any] | None) -> list[str]:
 
     if bf and bf.get("has_live_orderflow"):
         lines.append(f"▸ 🏦 SSI/TCBS: {bf.get('summary_vi')} ({bf.get('flow_verdict_label', 'Cân bằng')})")
+
+    mtf = metrics.get("mtf_confluence") if isinstance(metrics.get("mtf_confluence"), Mapping) else {}
+    sizing = metrics.get("entry_sizing") if isinstance(metrics.get("entry_sizing"), Mapping) else {}
+    if mtf or sizing:
+        mtf_txt = str(mtf.get("summary_vi") or "")
+        if sizing and sizing.get("position_fill_label"):
+            nav_pct = safe_float(sizing.get("recommended_nav_pct"), 0.0)
+            nav_suffix = f" (~{nav_pct:.1f}% NAV)" if nav_pct > 0 else ""
+            lines.append(
+                f"▸ 🎯 Đa khung: {mtf_txt} | *Vào tiền: {sizing.get('position_fill_label')}{nav_suffix}* → {sizing.get('execution_action')}"
+            )
+        elif mtf_txt:
+            lines.append(f"▸ 🎯 Đa khung 1H–1D–1W: {mtf_txt}")
 
     if accel and accel.get("tier") not in {None, "NONE"}:
         accel_signals = ", ".join(str(s) for s in accel.get("signals", [])[:3])
