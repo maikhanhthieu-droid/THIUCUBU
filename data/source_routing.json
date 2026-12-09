@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-09T20:16:56+07:00",
-  "last_mode": "morning_broad",
+  "updated_at": "2026-12-09T23:11:02+07:00",
+  "last_mode": "afternoon_split",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -47,7 +47,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-09T20:16:56+07:00",
+      "last_evaluated_at": "2026-12-09T23:11:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -70,7 +70,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-09T20:16:56+07:00",
+      "last_evaluated_at": "2026-12-09T23:11:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -306,14 +306,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 0,
+      "win_score": 4,
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 12.95,
-      "as_of": "2026-12-08",
+      "last_price": 13.7,
+      "as_of": "2026-12-09",
       "first_promoted_at": "2026-12-07T22:27:04+07:00",
-      "last_evaluated_at": "2026-12-08T22:36:55+07:00",
+      "last_evaluated_at": "2026-12-09T23:11:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -600,10 +600,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 17.4,
-      "as_of": "2026-12-08",
+      "last_price": 18.0,
+      "as_of": "2026-12-09",
       "first_promoted_at": "2026-12-07T22:27:04+07:00",
-      "last_evaluated_at": "2026-12-08T22:36:55+07:00",
+      "last_evaluated_at": "2026-12-09T23:11:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -2024,7 +2024,7 @@
       "KBS": 397,
       "DNSE": 429
     },
-    "evaluated_symbols": 4,
+    "evaluated_symbols": 37,
     "demote_after_scans": 3
   }
 }

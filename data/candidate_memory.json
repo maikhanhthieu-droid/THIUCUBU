@@ -1,11 +1,103 @@
 {
   "schema_version": "thieucubu.dual_memory.v4",
-  "updated_at": "2026-12-09T20:16:56+07:00",
+  "updated_at": "2026-12-09T23:11:01+07:00",
   "last_trading_date": "2026-12-09",
-  "active_candidates": {},
+  "active_candidates": {
+    "MWG": {
+      "symbol": "MWG",
+      "sector": "Ban le",
+      "added_at": "2026-12-09",
+      "last_seen_at": "2026-12-09",
+      "sessions_tracked": 1,
+      "origin_tag": "L4_BOTTOM_DIV",
+      "current_stream": "technical",
+      "peak_score": 80,
+      "last_score": 80,
+      "entry_note": "Phân kỳ / Tạo đáy sớm"
+    },
+    "GMD": {
+      "symbol": "GMD",
+      "sector": "Logistics cang bien",
+      "added_at": "2026-12-09",
+      "last_seen_at": "2026-12-09",
+      "sessions_tracked": 1,
+      "origin_tag": "L4_BOTTOM_DIV",
+      "current_stream": "technical",
+      "peak_score": 61,
+      "last_score": 61,
+      "entry_note": "Phân kỳ / Tạo đáy sớm"
+    },
+    "MSN": {
+      "symbol": "MSN",
+      "sector": "Thuc pham do uong",
+      "added_at": "2026-12-09",
+      "last_seen_at": "2026-12-09",
+      "sessions_tracked": 1,
+      "origin_tag": "L4_BOTTOM_DIV",
+      "current_stream": "technical",
+      "peak_score": 50,
+      "last_score": 50,
+      "entry_note": "Phân kỳ / Tạo đáy sớm"
+    },
+    "HSG": {
+      "symbol": "HSG",
+      "sector": "Thep",
+      "added_at": "2026-12-09",
+      "last_seen_at": "2026-12-09",
+      "sessions_tracked": 1,
+      "origin_tag": "L4_BOTTOM_DIV",
+      "current_stream": "technical",
+      "peak_score": 33,
+      "last_score": 33,
+      "entry_note": "Phân kỳ / Tạo đáy sớm"
+    },
+    "VIX": {
+      "symbol": "VIX",
+      "sector": "Chung khoan",
+      "added_at": "2026-12-09",
+      "last_seen_at": "2026-12-09",
+      "sessions_tracked": 1,
+      "origin_tag": "L4_BOTTOM_DIV",
+      "current_stream": "technical",
+      "peak_score": 33,
+      "last_score": 33,
+      "entry_note": "Phân kỳ / Tạo đáy sớm"
+    },
+    "VRE": {
+      "symbol": "VRE",
+      "sector": "BDS dan cu",
+      "added_at": "2026-12-09",
+      "last_seen_at": "2026-12-09",
+      "sessions_tracked": 1,
+      "origin_tag": "L4_BOTTOM_DIV",
+      "current_stream": "technical",
+      "peak_score": 28,
+      "last_score": 28,
+      "entry_note": "Phân kỳ / Tạo đáy sớm"
+    },
+    "VIC": {
+      "symbol": "VIC",
+      "sector": "BDS dan cu",
+      "added_at": "2026-12-09",
+      "last_seen_at": "2026-12-09",
+      "sessions_tracked": 1,
+      "origin_tag": "L2_OPPORTUNITY",
+      "current_stream": "opportunity",
+      "peak_score": 54,
+      "last_score": 54,
+      "entry_note": "Cơ hội hành động đa khung"
+    }
+  },
   "evicted_cooldown": {},
   "last_run_delta": {
-    "newly_added_from_l4": [],
+    "newly_added_from_l4": [
+      "GMD",
+      "HSG",
+      "MSN",
+      "MWG",
+      "VIX",
+      "VRE"
+    ],
     "promoted_to_l2_l3": [],
     "evicted_by_l5": [],
     "expired_stale": []
