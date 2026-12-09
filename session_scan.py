@@ -200,6 +200,16 @@ async def wait_until(target: dt_time | None, label: str) -> None:
     if now >= target_dt:
         return
     sleep_for = (target_dt - now).total_seconds()
+    max_wait = env_int("SESSION_MAX_WAIT_SEC", 2700, min_value=60)
+    if sleep_for > max_wait:
+        logger.warning(
+            "Skip excessive wait %.0fs (> %ss) for %s (%s); running immediately instead of timing out.",
+            sleep_for,
+            max_wait,
+            label,
+            target_dt.strftime("%H:%M"),
+        )
+        return
     logger.info("Wait %.0fs until %s (%s)", sleep_for, label, target_dt.strftime("%H:%M"))
     await asyncio.sleep(sleep_for)
 

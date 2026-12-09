@@ -44,6 +44,7 @@ jobs:
           LOOKBACK="45"
           ACTIVE="35"
           MAX_DISPATCHES="2"
+          SHOULD_DISPATCH="true"
           if [ "$EVENT_NAME" = "schedule" ]; then
             case "$SCAN_SCHEDULE" in
               "39 3 * * 1-5") MODE="morning_focus"; LOOKBACK="15"; ACTIVE="12"; MAX_DISPATCHES="1" ;;
@@ -54,13 +55,37 @@ jobs:
               "18 7 * * 1-5") MODE="afternoon_focus"; LOOKBACK="75"; ACTIVE="60"; MAX_DISPATCHES="1" ;;
               "40 8 * * 1-5") MODE="eod"; LOOKBACK="70"; ACTIVE="45"; MAX_DISPATCHES="2" ;;
             esac
+            NOW_VN="$(TZ=Asia/Ho_Chi_Minh date +%H%M)"
+            NOW_VN_NUM=$((10#$NOW_VN))
+            case "$MODE" in
+              morning_*)
+                if [ "$NOW_VN_NUM" -lt 930 ] || [ "$NOW_VN_NUM" -gt 1230 ]; then
+                  echo "Skip stale scheduled watchdog mode=$MODE at VN time $NOW_VN (outside 09:30-12:30)."
+                  SHOULD_DISPATCH="false"
+                fi
+                ;;
+              afternoon_*)
+                if [ "$NOW_VN_NUM" -lt 1320 ] || [ "$NOW_VN_NUM" -ge 1500 ]; then
+                  echo "Skip stale scheduled watchdog mode=$MODE at VN time $NOW_VN (outside 13:20-15:00)."
+                  SHOULD_DISPATCH="false"
+                fi
+                ;;
+              eod)
+                if [ "$NOW_VN_NUM" -lt 1500 ] || [ "$NOW_VN_NUM" -gt 2100 ]; then
+                  echo "Skip stale scheduled watchdog mode=$MODE at VN time $NOW_VN (outside 15:00-21:00)."
+                  SHOULD_DISPATCH="false"
+                fi
+                ;;
+            esac
           fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "lookback=$LOOKBACK" >> "$GITHUB_OUTPUT"
           echo "active=$ACTIVE" >> "$GITHUB_OUTPUT"
           echo "max_dispatches=$MAX_DISPATCHES" >> "$GITHUB_OUTPUT"
+          echo "should_dispatch=$SHOULD_DISPATCH" >> "$GITHUB_OUTPUT"
 
       - name: Dispatch fallback if needed
+        if: steps.resolve.outputs.should_dispatch == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
