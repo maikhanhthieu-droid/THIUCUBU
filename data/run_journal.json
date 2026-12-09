@@ -2,41 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261026161054-f8a140cd",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-10-26T16:10:54+07:00",
-      "updated_at": "2026-10-26T16:10:54+07:00"
-    },
-    {
-      "run_id": "20261026161054-f8a140cd",
-      "mode": "eod",
-      "status": "success",
-      "finished_at": "2026-10-26T16:38:34+07:00",
-      "success_count": 203,
-      "failed_count": 9,
-      "failed_symbols": [
-        "STS",
-        "STW",
-        "SVH",
-        "TAH",
-        "TAW",
-        "TBW",
-        "TCJ",
-        "TVS",
-        "VIP"
-      ],
-      "elapsed_sec": 1657.7,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 1633.69,
-        "metrics_sec": 9.69,
-        "save_sec": 0.33
-      },
-      "updated_at": "2026-10-26T16:38:34+07:00"
-    },
-    {
       "run_id": "20261026171704-b1038ed5",
       "mode": "morning_focus",
       "trigger": "workflow_dispatch",
@@ -1052,7 +1017,66 @@
       "status": "started",
       "started_at": "2026-12-09T03:50:00+07:00",
       "updated_at": "2026-12-09T03:50:00+07:00"
+    },
+    {
+      "run_id": "20261209195801-6956af48",
+      "mode": "morning_broad",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-09T19:58:01+07:00",
+      "updated_at": "2026-12-09T19:58:01+07:00"
+    },
+    {
+      "run_id": "20261209195801-6956af48",
+      "mode": "morning_broad",
+      "status": "success",
+      "finished_at": "2026-12-09T20:17:00+07:00",
+      "success_count": 5,
+      "failed_count": 33,
+      "failed_symbols": [
+        "ACB",
+        "BSR",
+        "DCM",
+        "DGC",
+        "DIG",
+        "DPM",
+        "FPT",
+        "FRT",
+        "GAS",
+        "GMD",
+        "HDB",
+        "HPG",
+        "HSG",
+        "KDH",
+        "MBB",
+        "MSN",
+        "MWG",
+        "NKG",
+        "NLG",
+        "PNJ",
+        "PVD",
+        "PVS",
+        "SSI",
+        "STB",
+        "TCB",
+        "VCI",
+        "VHM",
+        "VIC",
+        "VIX",
+        "VND",
+        "VNM",
+        "VPB",
+        "VRE"
+      ],
+      "elapsed_sec": 1137.7,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1133.22,
+        "metrics_sec": 1.84,
+        "save_sec": 0.03
+      },
+      "updated_at": "2026-12-09T20:17:00+07:00"
     }
   ],
-  "last_updated": "2026-12-09T03:50:00+07:00"
+  "last_updated": "2026-12-09T20:17:00+07:00"
 }
