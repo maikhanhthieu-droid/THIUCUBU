@@ -1,9 +1,48 @@
 {
   "version": 1,
-  "last_updated": "2026-12-11T10:59:28+07:00",
-  "last_mode": "morning_broad",
+  "last_updated": "2026-12-11T14:07:20+07:00",
+  "last_mode": "afternoon_split",
   "strong_stocks": [],
-  "watchlist": [],
+  "watchlist": [
+    {
+      "symbol": "IDC",
+      "category": "watchlist",
+      "first_detected": "2026-12-11",
+      "last_seen": "2026-12-11",
+      "last_updated": "2026-12-11T14:07:20+07:00",
+      "last_mode": "afternoon_split",
+      "score": 55,
+      "win_score": 68,
+      "close": 36.8,
+      "sector": "BDS KCN",
+      "setup": "VCP_BREAK",
+      "near_break": true,
+      "obv_up": true,
+      "failed_break": false,
+      "market_state": "CAUTION",
+      "daily_phase": "ACCUMULATION",
+      "weekly_phase": "REACCUMULATION",
+      "monthly_phase": "ACCUMULATION",
+      "breakout_state": "BREAKOUT_UNCONFIRMED",
+      "breakout_level": 36.3,
+      "reaccumulation": false,
+      "rsi": 68.6,
+      "mfi": 76.5,
+      "vol_ratio": 1.76,
+      "consolidation_days": 1,
+      "last_signal": "nen chat; OBV up; MFI tot; gan nen break; MTF CẨN THẬN; BREAK CHƯA XÁC NHẬN",
+      "flags": [
+        "near_break",
+        "obv_up",
+        "mfi_ok",
+        "market_caution",
+        "breakout_unconfirmed"
+      ],
+      "note": "",
+      "rs_score": 80,
+      "risk_reward": 2.22
+    }
+  ],
   "session_focus": [
     "HDG",
     "HT1",
@@ -314,7 +353,7 @@
     "retired_limit": 50,
     "description": "Bot memory for strong stocks, VCP/VSA watchlist, and priority focus symbols.",
     "strong_count": 0,
-    "watchlist_count": 0,
+    "watchlist_count": 1,
     "session_focus_count": 40,
     "retired_count": 7
   }
