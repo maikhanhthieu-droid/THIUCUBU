@@ -2,35 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261028203835-35b89384",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-10-28T20:38:35+07:00",
-      "updated_at": "2026-10-28T20:38:35+07:00"
-    },
-    {
-      "run_id": "20261028203835-35b89384",
-      "mode": "eod",
-      "status": "success",
-      "finished_at": "2026-10-28T20:59:51+07:00",
-      "success_count": 209,
-      "failed_count": 3,
-      "failed_symbols": [
-        "VTI",
-        "VTM",
-        "VXP"
-      ],
-      "elapsed_sec": 1274.5,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 1248.16,
-        "metrics_sec": 12.37,
-        "save_sec": 0.45
-      },
-      "updated_at": "2026-10-28T20:59:51+07:00"
-    },
-    {
       "run_id": "20261029173613-efee1fe8",
       "mode": "auto",
       "trigger": "schedule",
@@ -1081,7 +1052,41 @@
         "save_sec": 0.55
       },
       "updated_at": "2026-12-11T14:07:46+07:00"
+    },
+    {
+      "run_id": "20261211150621-284e964f",
+      "mode": "eod",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-11T15:06:21+07:00",
+      "updated_at": "2026-12-11T15:06:21+07:00"
+    },
+    {
+      "run_id": "20261211150621-284e964f",
+      "mode": "eod",
+      "status": "success",
+      "finished_at": "2026-12-11T15:29:49+07:00",
+      "success_count": 204,
+      "failed_count": 8,
+      "failed_symbols": [
+        "VLP",
+        "VMA",
+        "VMK",
+        "VNH",
+        "VNI",
+        "VNR",
+        "VNS",
+        "VNX"
+      ],
+      "elapsed_sec": 1406.7,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1359.87,
+        "metrics_sec": 36.47,
+        "save_sec": 0.56
+      },
+      "updated_at": "2026-12-11T15:29:49+07:00"
     }
   ],
-  "last_updated": "2026-12-11T14:07:46+07:00"
+  "last_updated": "2026-12-11T15:29:49+07:00"
 }
