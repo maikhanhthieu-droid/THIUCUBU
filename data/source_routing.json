@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-14T14:07:34+07:00",
-  "last_mode": "afternoon_split",
+  "updated_at": "2026-12-14T15:26:13+07:00",
+  "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -46,10 +46,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 9.35,
+      "last_price": 9.21,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     },
     {
@@ -283,19 +283,17 @@
         "DNSE"
       ],
       "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "failed_break"
       ],
       "attention_score": 134,
-      "win_score": 0,
+      "win_score": 5,
       "advanced_score": 0,
       "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 9.6,
+      "breakout_state": "NEAR_BREAK",
+      "last_price": 9.77,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-14T14:07:34+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     },
     {
@@ -510,13 +508,13 @@
       ],
       "attention_score": 134,
       "win_score": 21,
-      "advanced_score": 2,
+      "advanced_score": 4,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 26.2,
+      "last_price": 26.15,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-10-29T17:54:57+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     },
     {
@@ -732,10 +730,10 @@
       "advanced_score": 0,
       "market_state": "DISTRIBUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 11.55,
+      "last_price": 11.7,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-10T10:54:13+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     },
     {
@@ -752,14 +750,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 34,
-      "advanced_score": 7,
+      "win_score": 21,
+      "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 70.1,
+      "last_price": 70.0,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     },
     {
@@ -776,14 +774,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 14,
-      "advanced_score": 2,
+      "win_score": 6,
+      "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 10.25,
+      "last_price": 10.2,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     },
     {
@@ -804,10 +802,10 @@
       "advanced_score": 0,
       "market_state": "DISTRIBUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 44.5,
+      "last_price": 44.55,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T15:26:13+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -1623,6 +1621,7 @@
       "ANT",
       "APC",
       "APL",
+      "APT",
       "ARM",
       "ASP",
       "BBT",
@@ -2042,14 +2041,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1221,
+    "standard_count": 1222,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
       "VCI": 386,
       "KBS": 399,
-      "DNSE": 436
+      "DNSE": 437
     },
-    "evaluated_symbols": 226,
+    "evaluated_symbols": 209,
     "demote_after_scans": 3
   }
 }
