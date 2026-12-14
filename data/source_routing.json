@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-14T10:58:28+07:00",
-  "last_mode": "morning_broad",
+  "updated_at": "2026-12-14T14:07:34+07:00",
+  "last_mode": "afternoon_split",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -46,10 +46,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 9.21,
+      "last_price": 9.35,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +72,57 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "XHC",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 15,
+      "advanced_score": 0,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 15.5,
+      "as_of": "2026-12-03",
+      "first_promoted_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "WSS",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 0,
+      "advanced_score": 0,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 5.6,
+      "as_of": "2026-12-14",
+      "first_promoted_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     },
     {
@@ -221,6 +271,31 @@
       "as_of": "2026-12-11",
       "first_promoted_at": "2026-12-11T14:07:20+07:00",
       "last_evaluated_at": "2026-12-11T14:07:20+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "VIP",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 0,
+      "advanced_score": 0,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 9.6,
+      "as_of": "2026-12-14",
+      "first_promoted_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     },
     {
@@ -396,7 +471,7 @@
       "consecutive_misses": 0
     },
     {
-      "symbol": "TV2",
+      "symbol": "TVD",
       "tier": "FIINQUANT_PRIORITY",
       "primary_source": "FIINQUANT",
       "fallback_sources": [
@@ -410,14 +485,38 @@
         "state_transition"
       ],
       "attention_score": 134,
+      "win_score": 31,
+      "advanced_score": 0,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 9.0,
+      "as_of": "2026-12-14",
+      "first_promoted_at": "2026-12-14T14:07:34+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "TV2",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED"
+      ],
+      "attention_score": 134,
       "win_score": 21,
       "advanced_score": 2,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 26.25,
+      "last_price": 26.2,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-10-29T17:54:57+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     },
     {
@@ -633,10 +732,10 @@
       "advanced_score": 0,
       "market_state": "DISTRIBUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 11.65,
+      "last_price": 11.55,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-10T10:54:13+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     },
     {
@@ -653,14 +752,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 29,
-      "advanced_score": 5,
+      "win_score": 34,
+      "advanced_score": 7,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 70.0,
+      "last_price": 70.1,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     },
     {
@@ -684,7 +783,7 @@
       "last_price": 10.25,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     },
     {
@@ -705,107 +804,10 @@
       "advanced_score": 0,
       "market_state": "DISTRIBUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 44.4,
+      "last_price": 44.5,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "POW",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 1,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 12.75,
-      "as_of": "2026-12-14",
-      "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "NTL",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 11.7,
-      "as_of": "2026-12-14",
-      "first_promoted_at": "2026-12-11T15:29:38+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "NLG",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 19.6,
-      "as_of": "2026-12-14",
-      "first_promoted_at": "2026-12-14T10:58:28+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "MCH",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 123.4,
-      "as_of": "2026-12-14",
-      "first_promoted_at": "2026-12-14T10:58:28+07:00",
-      "last_evaluated_at": "2026-12-14T10:58:28+07:00",
+      "last_evaluated_at": "2026-12-14T14:07:34+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -975,6 +977,7 @@
       "MAC",
       "MAS",
       "MBT",
+      "MCH",
       "MCP",
       "MML",
       "MNB",
@@ -1023,6 +1026,7 @@
       "PNG",
       "PNP",
       "PNT",
+      "POW",
       "PPS",
       "PRE",
       "PRO",
@@ -1193,7 +1197,6 @@
       "VXB",
       "VXT",
       "WSB",
-      "XHC",
       "XMC",
       "YEG"
     ],
@@ -1442,6 +1445,7 @@
       "NSL",
       "NST",
       "NT2",
+      "NTL",
       "NXT",
       "ODE",
       "OIL",
@@ -1572,7 +1576,6 @@
       "VID",
       "VIM",
       "VIN",
-      "VIP",
       "VLA",
       "VLB",
       "VLS",
@@ -1594,7 +1597,6 @@
       "VTX",
       "VUA",
       "WCS",
-      "WSS",
       "WTC",
       "XMP",
       "XPH"
@@ -1850,6 +1852,7 @@
       "NHH",
       "NHT",
       "NHV",
+      "NLG",
       "NNC",
       "NOS",
       "NRC",
@@ -1978,7 +1981,6 @@
       "TTA",
       "TTG",
       "TVB",
-      "TVD",
       "TVT",
       "TYA",
       "UPC",
@@ -2043,11 +2045,11 @@
     "standard_count": 1221,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
-      "VCI": 385,
-      "KBS": 400,
+      "VCI": 386,
+      "KBS": 399,
       "DNSE": 436
     },
-    "evaluated_symbols": 207,
+    "evaluated_symbols": 226,
     "demote_after_scans": 3
   }
 }
