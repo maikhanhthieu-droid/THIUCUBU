@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.dual_memory.v4",
-  "updated_at": "2026-12-15T12:01:55+07:00",
+  "updated_at": "2026-12-15T12:28:44+07:00",
   "last_trading_date": "2026-12-15",
   "active_candidates": {
     "MSN": {
@@ -2795,26 +2795,13 @@
       "previous_stream": "memory_hold",
       "cooldown_remaining_sessions": 5,
       "evicted_price": 70.0,
-      "was_active_in_memory": true
+      "was_active_in_memory": false
     }
   },
   "last_run_delta": {
     "newly_added_from_l4": [],
-    "promoted_to_l2_l3": [
-      "VIC"
-    ],
-    "evicted_by_l5": [
-      {
-        "symbol": "STB",
-        "sector": "Bank",
-        "evicted_at": "2026-12-15",
-        "evict_reason": "Break xịt (FAILED_BREAK_CONFIRMED)",
-        "previous_stream": "memory_hold",
-        "cooldown_remaining_sessions": 5,
-        "evicted_price": 70.0,
-        "was_active_in_memory": true
-      }
-    ],
+    "promoted_to_l2_l3": [],
+    "evicted_by_l5": [],
     "expired_stale": []
   }
 }

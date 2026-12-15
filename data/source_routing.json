@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-15T12:01:55+07:00",
+  "updated_at": "2026-12-15T12:28:44+07:00",
   "last_mode": "morning_broad",
   "policy": {
     "priority_limit": 32,
@@ -47,7 +47,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-15T12:01:55+07:00",
+      "last_evaluated_at": "2026-12-15T12:28:44+07:00",
       "consecutive_misses": 0
     },
     {
@@ -70,7 +70,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-15T12:01:55+07:00",
+      "last_evaluated_at": "2026-12-15T12:28:44+07:00",
       "consecutive_misses": 0
     },
     {
@@ -749,8 +749,7 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
       "win_score": 21,
@@ -760,7 +759,7 @@
       "last_price": 70.0,
       "as_of": "2026-12-14",
       "first_promoted_at": "2026-12-15T12:01:55+07:00",
-      "last_evaluated_at": "2026-12-15T12:01:55+07:00",
+      "last_evaluated_at": "2026-12-15T12:28:44+07:00",
       "consecutive_misses": 0
     },
     {
