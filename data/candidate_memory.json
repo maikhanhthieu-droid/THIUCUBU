@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.dual_memory.v4",
-  "updated_at": "2026-12-15T11:47:49+07:00",
+  "updated_at": "2026-12-15T12:01:55+07:00",
   "last_trading_date": "2026-12-15",
   "active_candidates": {
     "MSN": {
@@ -22,9 +22,9 @@
       "last_seen_at": "2026-12-15",
       "sessions_tracked": 5,
       "origin_tag": "L2_OPPORTUNITY",
-      "current_stream": "memory_hold",
+      "current_stream": "opportunity",
       "peak_score": 54,
-      "last_score": 54,
+      "last_score": 35,
       "entry_note": "Cơ hội hành động đa khung"
     },
     "EIB": {
@@ -466,7 +466,7 @@
       "last_seen_at": "2026-12-15",
       "sessions_tracked": 4,
       "origin_tag": "L4_BOTTOM_DIV",
-      "current_stream": "memory_hold",
+      "current_stream": "technical",
       "peak_score": 45,
       "last_score": 45,
       "entry_note": "Phân kỳ / Tạo đáy sớm"
@@ -754,9 +754,9 @@
       "last_seen_at": "2026-12-15",
       "sessions_tracked": 4,
       "origin_tag": "L4_BOTTOM_DIV",
-      "current_stream": "memory_hold",
+      "current_stream": "technical",
       "peak_score": 29,
-      "last_score": 20,
+      "last_score": 17,
       "entry_note": "Phân kỳ / Tạo đáy sớm"
     },
     "TTL": {
@@ -1342,9 +1342,9 @@
       "last_seen_at": "2026-12-15",
       "sessions_tracked": 2,
       "origin_tag": "L4_BOTTOM_DIV",
-      "current_stream": "memory_hold",
+      "current_stream": "technical",
       "peak_score": 16,
-      "last_score": 16,
+      "last_score": 13,
       "entry_note": "Phân kỳ / Tạo đáy sớm"
     },
     "VUA": {
@@ -1899,18 +1899,6 @@
       "last_score": 41,
       "entry_note": "Cơ hội hành động đa khung"
     },
-    "STB": {
-      "symbol": "STB",
-      "sector": "Bank",
-      "added_at": "2026-12-15",
-      "last_seen_at": "2026-12-15",
-      "sessions_tracked": 1,
-      "origin_tag": "L4_REACCUM",
-      "current_stream": "memory_hold",
-      "peak_score": 69,
-      "last_score": 69,
-      "entry_note": "Đang tái tích lũy / Retest lành mạnh"
-    },
     "BRR": {
       "symbol": "BRR",
       "sector": "Other",
@@ -2096,7 +2084,7 @@
       "evict_reason": "Tái phân phối (5P phân phối dưới VWAP20)",
       "previous_stream": "technical",
       "cooldown_remaining_sessions": 5,
-      "evicted_price": 9.95,
+      "evicted_price": 9.99,
       "was_active_in_memory": false
     },
     "HAH": {
@@ -2346,7 +2334,7 @@
       "evict_reason": "Break xịt (FAILED_BREAK_WATCH)",
       "previous_stream": "technical",
       "cooldown_remaining_sessions": 5,
-      "evicted_price": 33.3,
+      "evicted_price": 33.65,
       "was_active_in_memory": false
     },
     "CRE": {
@@ -2366,7 +2354,7 @@
       "evict_reason": "Phân phối tổ chức (Distribution)",
       "previous_stream": "technical",
       "cooldown_remaining_sessions": 5,
-      "evicted_price": 11.9,
+      "evicted_price": 11.85,
       "was_active_in_memory": false
     },
     "HBC": {
@@ -2482,10 +2470,10 @@
     "HPG": {
       "symbol": "HPG",
       "sector": "Thep",
-      "evicted_at": "2026-12-14",
+      "evicted_at": "2026-12-15",
       "evict_reason": "Tái phân phối (5P phân phối dưới VWAP20)",
       "previous_stream": "technical",
-      "cooldown_remaining_sessions": 4,
+      "cooldown_remaining_sessions": 5,
       "evicted_price": 19.8,
       "was_active_in_memory": false
     },
@@ -2798,12 +2786,35 @@
       "cooldown_remaining_sessions": 5,
       "evicted_price": 18.3,
       "was_active_in_memory": true
+    },
+    "STB": {
+      "symbol": "STB",
+      "sector": "Bank",
+      "evicted_at": "2026-12-15",
+      "evict_reason": "Break xịt (FAILED_BREAK_CONFIRMED)",
+      "previous_stream": "memory_hold",
+      "cooldown_remaining_sessions": 5,
+      "evicted_price": 70.0,
+      "was_active_in_memory": true
     }
   },
   "last_run_delta": {
     "newly_added_from_l4": [],
-    "promoted_to_l2_l3": [],
-    "evicted_by_l5": [],
+    "promoted_to_l2_l3": [
+      "VIC"
+    ],
+    "evicted_by_l5": [
+      {
+        "symbol": "STB",
+        "sector": "Bank",
+        "evicted_at": "2026-12-15",
+        "evict_reason": "Break xịt (FAILED_BREAK_CONFIRMED)",
+        "previous_stream": "memory_hold",
+        "cooldown_remaining_sessions": 5,
+        "evicted_price": 70.0,
+        "was_active_in_memory": true
+      }
+    ],
     "expired_stale": []
   }
 }

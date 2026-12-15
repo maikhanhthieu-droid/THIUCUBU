@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_updated": "2026-12-15T11:47:49+07:00",
+  "last_updated": "2026-12-15T12:01:55+07:00",
   "last_mode": "morning_broad",
   "strong_stocks": [],
   "watchlist": [
@@ -41,44 +41,6 @@
       "note": "",
       "rs_score": 100,
       "risk_reward": 5.91
-    },
-    {
-      "symbol": "STB",
-      "category": "watchlist",
-      "first_detected": "2026-12-15",
-      "last_seen": "2026-12-15",
-      "last_updated": "2026-12-15T11:13:31+07:00",
-      "last_mode": "morning_broad",
-      "score": 48,
-      "win_score": 66,
-      "close": 71.7,
-      "sector": "Bank",
-      "setup": "REACCUMULATION_WATCH",
-      "near_break": true,
-      "obv_up": true,
-      "failed_break": false,
-      "market_state": "ACCUMULATION",
-      "daily_phase": "REACCUMULATION",
-      "weekly_phase": "REACCUMULATION",
-      "monthly_phase": "TRANSITION",
-      "breakout_state": "REACCUMULATION",
-      "breakout_level": 73.0,
-      "reaccumulation": true,
-      "rsi": 58.2,
-      "mfi": 77.4,
-      "vol_ratio": 0.31,
-      "consolidation_days": 1,
-      "last_signal": "nen chat; vol kiet; OBV up; MFI tot; gan nen break; MTF TÍCH LŨY; NGHI TÁI TÍCH LŨY",
-      "flags": [
-        "near_break",
-        "obv_up",
-        "mfi_ok",
-        "market_accumulation",
-        "reaccumulation"
-      ],
-      "note": "",
-      "rs_score": 60,
-      "risk_reward": 4.62
     }
   ],
   "session_focus": [
@@ -392,6 +354,45 @@
       "retired_reason": "weak_score"
     },
     {
+      "symbol": "STB",
+      "category": "retired",
+      "first_detected": "2026-12-15",
+      "last_seen": "2026-12-15",
+      "last_updated": "2026-12-15T12:01:55+07:00",
+      "last_mode": "morning_broad",
+      "score": 10,
+      "win_score": 21,
+      "close": 70.0,
+      "sector": "Bank",
+      "setup": "AVOID_FAILED_BREAK",
+      "near_break": true,
+      "obv_up": false,
+      "failed_break": true,
+      "market_state": "CAUTION",
+      "daily_phase": "REACCUMULATION",
+      "weekly_phase": "TRANSITION",
+      "monthly_phase": "TRANSITION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "breakout_level": 73.0,
+      "reaccumulation": false,
+      "rsi": 51.1,
+      "mfi": 75.0,
+      "vol_ratio": 0.52,
+      "consolidation_days": 1,
+      "last_signal": "nen chat; vol kiet; MFI tot; gan nen break; MTF CẨN THẬN; BREAK XỊT XÁC NHẬN; ? FAILED_BREAK_CONFIRMED",
+      "flags": [
+        "near_break",
+        "mfi_ok",
+        "failed_break",
+        "market_caution",
+        "failed_break_confirmed"
+      ],
+      "note": "",
+      "rs_score": 58,
+      "risk_reward": 5.08,
+      "retired_reason": "failed_break"
+    },
+    {
       "symbol": "PJT",
       "category": "retired",
       "first_detected": "2026-11-06",
@@ -470,8 +471,8 @@
     "retired_limit": 50,
     "description": "Bot memory for strong stocks, VCP/VSA watchlist, and priority focus symbols.",
     "strong_count": 0,
-    "watchlist_count": 2,
+    "watchlist_count": 1,
     "session_focus_count": 40,
-    "retired_count": 9
+    "retired_count": 10
   }
 }
