@@ -2,36 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261103232952-950d79a0",
-      "mode": "eod",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-11-03T23:29:52+07:00",
-      "updated_at": "2026-11-03T23:29:52+07:00"
-    },
-    {
-      "run_id": "20261103232952-950d79a0",
-      "mode": "eod",
-      "status": "success",
-      "finished_at": "2026-11-03T23:51:51+07:00",
-      "success_count": 208,
-      "failed_count": 4,
-      "failed_symbols": [
-        "FTI",
-        "GLC",
-        "GLW",
-        "GMA"
-      ],
-      "elapsed_sec": 1316.9,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 1296.65,
-        "metrics_sec": 11.45,
-        "save_sec": 0.39
-      },
-      "updated_at": "2026-11-03T23:51:51+07:00"
-    },
-    {
       "run_id": "20261104184144-cb951a66",
       "mode": "auto",
       "trigger": "schedule",
@@ -1109,25 +1079,23 @@
       "updated_at": "2026-12-15T15:29:12+07:00"
     },
     {
-      "run_id": "20261216101149-5c365e07",
+      "run_id": "20261216093143-c8c4d46b",
       "mode": "auto",
       "trigger": "schedule",
       "status": "started",
-      "started_at": "2026-12-16T10:11:49+07:00",
-      "updated_at": "2026-12-16T10:11:49+07:00"
+      "started_at": "2026-12-16T09:31:43+07:00",
+      "updated_at": "2026-12-16T09:31:43+07:00"
     },
     {
-      "run_id": "20261216101149-5c365e07",
+      "run_id": "20261216093143-c8c4d46b",
       "mode": "morning_broad",
       "status": "success",
-      "finished_at": "2026-12-16T11:01:53+07:00",
-      "success_count": 197,
-      "failed_count": 15,
+      "finished_at": "2026-12-16T10:02:08+07:00",
+      "success_count": 199,
+      "failed_count": 13,
       "failed_symbols": [
         "ABB",
-        "BCC",
-        "BCM",
-        "BFC",
+        "ASM",
         "DTR",
         "DUS",
         "DVV",
@@ -1140,15 +1108,47 @@
         "FCM",
         "FCS"
       ],
-      "elapsed_sec": 3003.9,
+      "elapsed_sec": 1823.8,
       "telegram_sent": true,
       "stage_timings": {
-        "scan_sec": 2934.75,
-        "metrics_sec": 32.54,
-        "save_sec": 0.51
+        "scan_sec": 1771.19,
+        "metrics_sec": 33.27,
+        "save_sec": 0.49
       },
-      "updated_at": "2026-12-16T11:01:53+07:00"
+      "updated_at": "2026-12-16T10:02:08+07:00"
+    },
+    {
+      "run_id": "20261216110654-51171216",
+      "mode": "auto",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-16T11:06:54+07:00",
+      "updated_at": "2026-12-16T11:06:54+07:00"
+    },
+    {
+      "run_id": "20261216110654-51171216",
+      "mode": "morning_broad",
+      "status": "success",
+      "finished_at": "2026-12-16T11:13:51+07:00",
+      "success_count": 92,
+      "failed_count": 6,
+      "failed_symbols": [
+        "FGL",
+        "FHN",
+        "FTI",
+        "GLC",
+        "GLW",
+        "GMA"
+      ],
+      "elapsed_sec": 416.2,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 388.87,
+        "metrics_sec": 15.44,
+        "save_sec": 0.22
+      },
+      "updated_at": "2026-12-16T11:13:51+07:00"
     }
   ],
-  "last_updated": "2026-12-16T11:01:53+07:00"
+  "last_updated": "2026-12-16T11:13:51+07:00"
 }
