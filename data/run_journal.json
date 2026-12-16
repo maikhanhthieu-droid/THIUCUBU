@@ -2,31 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261103220305-d019c645",
-      "mode": "afternoon_focus",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-11-03T22:03:05+07:00",
-      "updated_at": "2026-11-03T22:03:05+07:00"
-    },
-    {
-      "run_id": "20261103220305-d019c645",
-      "mode": "afternoon_focus",
-      "status": "success",
-      "finished_at": "2026-11-03T22:11:23+07:00",
-      "success_count": 70,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 481.7,
-      "telegram_sent": false,
-      "stage_timings": {
-        "scan_sec": 376.13,
-        "metrics_sec": 5.23,
-        "save_sec": 0.19
-      },
-      "updated_at": "2026-11-03T22:11:23+07:00"
-    },
-    {
       "run_id": "20261103232952-950d79a0",
       "mode": "eod",
       "trigger": "workflow_dispatch",
@@ -1132,7 +1107,46 @@
         "save_sec": 0.33
       },
       "updated_at": "2026-12-15T15:29:12+07:00"
+    },
+    {
+      "run_id": "20261216093143-c8c4d46b",
+      "mode": "auto",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-16T09:31:43+07:00",
+      "updated_at": "2026-12-16T09:31:43+07:00"
+    },
+    {
+      "run_id": "20261216093143-c8c4d46b",
+      "mode": "morning_broad",
+      "status": "success",
+      "finished_at": "2026-12-16T10:02:08+07:00",
+      "success_count": 199,
+      "failed_count": 13,
+      "failed_symbols": [
+        "ABB",
+        "ASM",
+        "DTR",
+        "DUS",
+        "DVV",
+        "DVW",
+        "EGL",
+        "EME",
+        "EMG",
+        "FBC",
+        "FCC",
+        "FCM",
+        "FCS"
+      ],
+      "elapsed_sec": 1823.8,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1771.19,
+        "metrics_sec": 33.27,
+        "save_sec": 0.49
+      },
+      "updated_at": "2026-12-16T10:02:08+07:00"
     }
   ],
-  "last_updated": "2026-12-15T15:29:12+07:00"
+  "last_updated": "2026-12-16T10:02:08+07:00"
 }
