@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-17T10:56:21+07:00",
-  "last_mode": "morning_broad",
+  "updated_at": "2026-12-17T14:07:12+07:00",
+  "last_mode": "afternoon_split",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -42,14 +42,14 @@
         "portfolio_or_note"
       ],
       "attention_score": 145,
-      "win_score": 5,
+      "win_score": 4,
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 9.0,
+      "last_price": 9.13,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -456,18 +456,17 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
       "win_score": 38,
-      "advanced_score": 29,
+      "advanced_score": 26,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 26.35,
+      "last_price": 26.3,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-10-29T17:54:57+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -680,13 +679,13 @@
       ],
       "attention_score": 134,
       "win_score": 9,
-      "advanced_score": 1,
+      "advanced_score": 2,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 12.05,
+      "last_price": 11.95,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-12-10T10:54:13+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -710,7 +709,7 @@
       "last_price": 32.55,
       "as_of": "2026-12-15",
       "first_promoted_at": "2026-12-15T15:28:58+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -731,10 +730,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 69.8,
+      "last_price": 69.7,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-12-15T12:01:55+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -751,14 +750,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 9,
-      "advanced_score": 0,
+      "win_score": 18,
+      "advanced_score": 1,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 43.5,
+      "last_price": 43.6,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-12-16T10:01:48+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -775,14 +774,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 5,
+      "win_score": 0,
       "advanced_score": 0,
       "market_state": "DISTRIBUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 45.4,
+      "last_price": 45.3,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-12-17T10:56:21+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -803,10 +802,10 @@
       "advanced_score": 10,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 17.35,
+      "last_price": 17.4,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-12-17T10:56:21+07:00",
-      "last_evaluated_at": "2026-12-17T10:56:21+07:00",
+      "last_evaluated_at": "2026-12-17T14:07:12+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -2058,7 +2057,7 @@
       "KBS": 402,
       "DNSE": 441
     },
-    "evaluated_symbols": 207,
+    "evaluated_symbols": 219,
     "demote_after_scans": 3
   }
 }

@@ -2,36 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261105183936-600ceebb",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-11-05T18:39:36+07:00",
-      "updated_at": "2026-11-05T18:39:36+07:00"
-    },
-    {
-      "run_id": "20261105183936-600ceebb",
-      "mode": "eod",
-      "status": "success",
-      "finished_at": "2026-11-05T19:01:41+07:00",
-      "success_count": 208,
-      "failed_count": 4,
-      "failed_symbols": [
-        "IME",
-        "INC",
-        "IRC",
-        "KAI"
-      ],
-      "elapsed_sec": 1323.7,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 1301.85,
-        "metrics_sec": 11.16,
-        "save_sec": 0.35
-      },
-      "updated_at": "2026-11-05T19:01:41+07:00"
-    },
-    {
       "run_id": "20261105191955-2249fa1d",
       "mode": "morning_focus",
       "trigger": "workflow_dispatch",
@@ -1159,7 +1129,37 @@
         "save_sec": 0.35
       },
       "updated_at": "2026-12-17T10:56:36+07:00"
+    },
+    {
+      "run_id": "20261217133146-de73e828",
+      "mode": "afternoon_split",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-17T13:31:46+07:00",
+      "updated_at": "2026-12-17T13:31:46+07:00"
+    },
+    {
+      "run_id": "20261217133146-de73e828",
+      "mode": "afternoon_split",
+      "status": "success",
+      "finished_at": "2026-12-17T14:07:23+07:00",
+      "success_count": 220,
+      "failed_count": 4,
+      "failed_symbols": [
+        "IBD",
+        "IME",
+        "INC",
+        "IRC"
+      ],
+      "elapsed_sec": 2136.6,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 2086.91,
+        "metrics_sec": 37.88,
+        "save_sec": 0.54
+      },
+      "updated_at": "2026-12-17T14:07:23+07:00"
     }
   ],
-  "last_updated": "2026-12-17T10:56:36+07:00"
+  "last_updated": "2026-12-17T14:07:23+07:00"
 }
