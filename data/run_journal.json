@@ -2,31 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261104222212-ac5e3c53",
-      "mode": "afternoon_focus",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-11-04T22:22:12+07:00",
-      "updated_at": "2026-11-04T22:22:12+07:00"
-    },
-    {
-      "run_id": "20261104222212-ac5e3c53",
-      "mode": "afternoon_focus",
-      "status": "success",
-      "finished_at": "2026-11-04T22:28:55+07:00",
-      "success_count": 68,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 402.1,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 386.48,
-        "metrics_sec": 6.26,
-        "save_sec": 0.18
-      },
-      "updated_at": "2026-11-04T22:28:55+07:00"
-    },
-    {
       "run_id": "20261105183936-600ceebb",
       "mode": "auto",
       "trigger": "schedule",
@@ -1154,7 +1129,37 @@
         "save_sec": 0.47
       },
       "updated_at": "2026-12-16T15:29:13+07:00"
+    },
+    {
+      "run_id": "20261217103140-fd910443",
+      "mode": "morning_broad",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-17T10:31:40+07:00",
+      "updated_at": "2026-12-17T10:31:40+07:00"
+    },
+    {
+      "run_id": "20261217103140-fd910443",
+      "mode": "morning_broad",
+      "status": "success",
+      "finished_at": "2026-12-17T10:56:36+07:00",
+      "success_count": 208,
+      "failed_count": 4,
+      "failed_symbols": [
+        "HNR",
+        "HPO",
+        "HRB",
+        "HSA"
+      ],
+      "elapsed_sec": 1494.7,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1461.65,
+        "metrics_sec": 18.72,
+        "save_sec": 0.35
+      },
+      "updated_at": "2026-12-17T10:56:36+07:00"
     }
   ],
-  "last_updated": "2026-12-16T15:29:13+07:00"
+  "last_updated": "2026-12-17T10:56:36+07:00"
 }
