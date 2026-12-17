@@ -2,22 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261105234731-4bf6657d",
-      "mode": "eod",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-11-05T23:47:31+07:00",
-      "updated_at": "2026-11-05T23:47:31+07:00"
-    },
-    {
-      "run_id": "20261106183742-14744a40",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-11-06T18:37:42+07:00",
-      "updated_at": "2026-11-06T18:37:42+07:00"
-    },
-    {
       "run_id": "20261106183742-14744a40",
       "mode": "eod",
       "status": "success",
@@ -1169,7 +1153,83 @@
         "save_sec": 0.52
       },
       "updated_at": "2026-12-17T18:05:36+07:00"
+    },
+    {
+      "run_id": "20261217202905-f1b1d226",
+      "mode": "auto",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-17T20:29:05+07:00",
+      "updated_at": "2026-12-17T20:29:05+07:00"
+    },
+    {
+      "run_id": "20261217202905-f1b1d226",
+      "mode": "eod",
+      "status": "success",
+      "finished_at": "2026-12-17T22:45:20+07:00",
+      "success_count": 5,
+      "failed_count": 207,
+      "failed_symbols": [
+        "AAA",
+        "ABB",
+        "ACB",
+        "AGR",
+        "ANV",
+        "ASM",
+        "BAF",
+        "BCC",
+        "BCM",
+        "BFC",
+        "BMI",
+        "BMP",
+        "BSI",
+        "BSR",
+        "BVH",
+        "BVS",
+        "C4G",
+        "CEO",
+        "CII",
+        "CMG",
+        "CMX",
+        "CRE",
+        "CSM",
+        "CSV",
+        "CTD",
+        "CTR",
+        "CTS",
+        "D2D",
+        "DBC",
+        "DCM",
+        "DDV",
+        "DGC",
+        "DGW",
+        "DHA",
+        "DIG",
+        "DPG",
+        "DPM",
+        "DPR",
+        "DRC",
+        "DRI",
+        "DXG",
+        "DXS",
+        "EIB",
+        "ELC",
+        "EVF",
+        "FCN",
+        "FMC",
+        "FOX",
+        "FPT",
+        "FRT"
+      ],
+      "elapsed_sec": 8174.8,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 8144.75,
+        "metrics_sec": 2.34,
+        "save_sec": 0.04
+      },
+      "updated_at": "2026-12-17T22:45:20+07:00"
     }
   ],
-  "last_updated": "2026-12-17T18:05:36+07:00"
+  "last_updated": "2026-12-17T22:45:20+07:00"
 }

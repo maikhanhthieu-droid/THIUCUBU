@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-17T18:05:24+07:00",
+  "updated_at": "2026-12-17T22:44:52+07:00",
   "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
@@ -37,19 +37,17 @@
         "DNSE"
       ],
       "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
         "portfolio_or_note"
       ],
       "attention_score": 145,
-      "win_score": 5,
+      "win_score": 0,
       "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 9.02,
-      "as_of": "2026-12-17",
+      "market_state": "NO_DATA",
+      "breakout_state": "NO_DATA",
+      "last_price": null,
+      "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-17T18:05:24+07:00",
+      "last_evaluated_at": "2026-12-17T22:44:52+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +70,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-17T18:05:24+07:00",
+      "last_evaluated_at": "2026-12-17T22:44:52+07:00",
       "consecutive_misses": 0
     },
     {
@@ -2060,7 +2058,7 @@
       "KBS": 402,
       "DNSE": 443
     },
-    "evaluated_symbols": 207,
+    "evaluated_symbols": 4,
     "demote_after_scans": 3
   }
 }
