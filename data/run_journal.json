@@ -2,31 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261106215817-142f3074",
-      "mode": "afternoon_focus",
-      "status": "success",
-      "finished_at": "2026-11-06T22:05:03+07:00",
-      "success_count": 71,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 404.6,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 390.31,
-        "metrics_sec": 3.4,
-        "save_sec": 0.14
-      },
-      "updated_at": "2026-11-06T22:05:03+07:00"
-    },
-    {
-      "run_id": "20261106231419-7b816bb0",
-      "mode": "eod",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-11-06T23:14:19+07:00",
-      "updated_at": "2026-11-06T23:14:19+07:00"
-    },
-    {
       "run_id": "20261106231419-7b816bb0",
       "mode": "eod",
       "status": "success",
@@ -1232,7 +1207,70 @@
         "save_sec": 0.48
       },
       "updated_at": "2026-12-18T10:51:14+07:00"
+    },
+    {
+      "run_id": "20261218133145-1ef27c9c",
+      "mode": "afternoon_split",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-18T13:31:45+07:00",
+      "updated_at": "2026-12-18T13:31:45+07:00"
+    },
+    {
+      "run_id": "20261218133145-1ef27c9c",
+      "mode": "afternoon_split",
+      "status": "success",
+      "finished_at": "2026-12-18T14:13:57+07:00",
+      "success_count": 59,
+      "failed_count": 37,
+      "failed_symbols": [
+        "BFC",
+        "DHA",
+        "FPT",
+        "GMD",
+        "HDB",
+        "HPG",
+        "IDC",
+        "KBC",
+        "KHW",
+        "MDG",
+        "NQB",
+        "NSG",
+        "NSH",
+        "NSS",
+        "NTF",
+        "NTP",
+        "NTT",
+        "NTW",
+        "NVP",
+        "NVT",
+        "NWT",
+        "NXT",
+        "OCH",
+        "PET",
+        "PTB",
+        "PVS",
+        "QNS",
+        "SMC",
+        "STB",
+        "TRS",
+        "TST",
+        "VGS",
+        "VHM",
+        "VIC",
+        "VIX",
+        "VND",
+        "VRE"
+      ],
+      "elapsed_sec": 2531.1,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 2514.36,
+        "metrics_sec": 7.9,
+        "save_sec": 0.09
+      },
+      "updated_at": "2026-12-18T14:13:57+07:00"
     }
   ],
-  "last_updated": "2026-12-18T10:51:14+07:00"
+  "last_updated": "2026-12-18T14:13:57+07:00"
 }
