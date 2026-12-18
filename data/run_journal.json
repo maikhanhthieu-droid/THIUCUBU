@@ -2,26 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261107143609-8bd12d98",
-      "mode": "weekend_full",
-      "status": "success",
-      "finished_at": "2026-11-07T15:02:56+07:00",
-      "success_count": 197,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 1606.6,
-      "telegram_sent": true,
-      "updated_at": "2026-11-07T15:02:56+07:00"
-    },
-    {
-      "run_id": "20261107211716-7725ddf7",
-      "mode": "weekend_full",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-11-07T21:17:16+07:00",
-      "updated_at": "2026-11-07T21:17:16+07:00"
-    },
-    {
       "run_id": "20261107211716-7725ddf7",
       "mode": "weekend_full",
       "status": "success",
@@ -1268,7 +1248,36 @@
         "save_sec": 0.52
       },
       "updated_at": "2026-12-18T15:23:06+07:00"
+    },
+    {
+      "run_id": "20261218165334-5017ade5",
+      "mode": "auto",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-18T16:53:34+07:00",
+      "updated_at": "2026-12-18T16:53:34+07:00"
+    },
+    {
+      "run_id": "20261218165334-5017ade5",
+      "mode": "eod",
+      "status": "success",
+      "finished_at": "2026-12-18T17:13:06+07:00",
+      "success_count": 209,
+      "failed_count": 3,
+      "failed_symbols": [
+        "PLE",
+        "POB",
+        "PQN"
+      ],
+      "elapsed_sec": 1171.3,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1137.34,
+        "metrics_sec": 24.67,
+        "save_sec": 0.34
+      },
+      "updated_at": "2026-12-18T17:13:06+07:00"
     }
   ],
-  "last_updated": "2026-12-18T15:23:06+07:00"
+  "last_updated": "2026-12-18T17:13:06+07:00"
 }
