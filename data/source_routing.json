@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-18T21:13:21+07:00",
+  "updated_at": "2026-12-18T17:34:56+07:00",
   "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
@@ -37,17 +37,19 @@
         "DNSE"
       ],
       "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
         "portfolio_or_note"
       ],
       "attention_score": 145,
       "win_score": 0,
       "advanced_score": 0,
-      "market_state": "NO_DATA",
-      "breakout_state": "NO_DATA",
-      "last_price": null,
-      "as_of": null,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 9.0,
+      "as_of": "2026-12-18",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-18T21:13:21+07:00",
+      "last_evaluated_at": "2026-12-18T17:34:56+07:00",
       "consecutive_misses": 0
     },
     {
@@ -70,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-18T21:13:21+07:00",
+      "last_evaluated_at": "2026-12-18T17:34:56+07:00",
       "consecutive_misses": 0
     },
     {
@@ -731,7 +733,7 @@
       "last_price": 28.2,
       "as_of": "2026-12-18",
       "first_promoted_at": "2026-12-15T15:28:58+07:00",
-      "last_evaluated_at": "2026-12-18T21:13:21+07:00",
+      "last_evaluated_at": "2026-12-18T17:34:56+07:00",
       "consecutive_misses": 0
     },
     {
@@ -783,7 +785,7 @@
       "consecutive_misses": 0
     },
     {
-      "symbol": "PSP",
+      "symbol": "PPE",
       "tier": "FIINQUANT_PRIORITY",
       "primary_source": "FIINQUANT",
       "fallback_sources": [
@@ -793,18 +795,17 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 19,
-      "advanced_score": 1,
+      "win_score": 10,
+      "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 17.2,
-      "as_of": "2026-12-17",
-      "first_promoted_at": "2026-12-18T21:13:21+07:00",
-      "last_evaluated_at": "2026-12-18T21:13:21+07:00",
+      "last_price": 20.9,
+      "as_of": "2026-11-05",
+      "first_promoted_at": "2026-12-18T17:34:56+07:00",
+      "last_evaluated_at": "2026-12-18T17:34:56+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -1484,6 +1485,7 @@
       "PSC",
       "PSE",
       "PSI",
+      "PSP",
       "PTC",
       "PTM",
       "PTO",
@@ -2051,14 +2053,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1233,
+    "standard_count": 1234,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
       "VCI": 390,
-      "KBS": 401,
+      "KBS": 402,
       "DNSE": 442
     },
-    "evaluated_symbols": 149,
+    "evaluated_symbols": 208,
     "demote_after_scans": 3
   }
 }
