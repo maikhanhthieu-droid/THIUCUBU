@@ -2,26 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261107211716-7725ddf7",
-      "mode": "weekend_full",
-      "status": "success",
-      "finished_at": "2026-11-07T21:29:42+07:00",
-      "success_count": 197,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 746.4,
-      "telegram_sent": true,
-      "updated_at": "2026-11-07T21:29:42+07:00"
-    },
-    {
-      "run_id": "20261109192158-859d0cc1",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-11-09T19:21:58+07:00",
-      "updated_at": "2026-11-09T19:21:58+07:00"
-    },
-    {
       "run_id": "20261109192158-859d0cc1",
       "mode": "eod",
       "status": "success",
@@ -1277,7 +1257,83 @@
         "save_sec": 0.35
       },
       "updated_at": "2026-12-18T17:35:06+07:00"
+    },
+    {
+      "run_id": "20261218200118-5b1266c0",
+      "mode": "auto",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-18T20:01:18+07:00",
+      "updated_at": "2026-12-18T20:01:18+07:00"
+    },
+    {
+      "run_id": "20261218200118-5b1266c0",
+      "mode": "eod",
+      "status": "success",
+      "finished_at": "2026-12-18T21:14:45+07:00",
+      "success_count": 150,
+      "failed_count": 66,
+      "failed_symbols": [
+        "ASM",
+        "BFC",
+        "BSI",
+        "CII",
+        "CTR",
+        "D2D",
+        "DHA",
+        "DXG",
+        "FCN",
+        "FPT",
+        "FTS",
+        "G36",
+        "GEG",
+        "GMD",
+        "HAH",
+        "HDB",
+        "HNG",
+        "HPG",
+        "HQC",
+        "IDC",
+        "KBC",
+        "KSB",
+        "LTG",
+        "MCH",
+        "NTC",
+        "OCB",
+        "PAN",
+        "PDR",
+        "PET",
+        "POW",
+        "PSB",
+        "PSD",
+        "PSH",
+        "PTB",
+        "PTE",
+        "PTG",
+        "PTH",
+        "PTI",
+        "PTL",
+        "PTP",
+        "PTV",
+        "PVO",
+        "PVP",
+        "PVR",
+        "PVS",
+        "PVV",
+        "PVY",
+        "QNS",
+        "QTP",
+        "SAB"
+      ],
+      "elapsed_sec": 4407.1,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 4308.15,
+        "metrics_sec": 15.4,
+        "save_sec": 0.22
+      },
+      "updated_at": "2026-12-18T21:14:45+07:00"
     }
   ],
-  "last_updated": "2026-12-18T17:35:06+07:00"
+  "last_updated": "2026-12-18T21:14:45+07:00"
 }
