@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-17T22:44:52+07:00",
-  "last_mode": "eod",
+  "updated_at": "2026-12-18T10:50:58+07:00",
+  "last_mode": "morning_broad",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -37,17 +37,19 @@
         "DNSE"
       ],
       "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
         "portfolio_or_note"
       ],
       "attention_score": 145,
       "win_score": 0,
       "advanced_score": 0,
-      "market_state": "NO_DATA",
-      "breakout_state": "NO_DATA",
-      "last_price": null,
-      "as_of": null,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 9.1,
+      "as_of": "2026-12-18",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-17T22:44:52+07:00",
+      "last_evaluated_at": "2026-12-18T10:50:58+07:00",
       "consecutive_misses": 0
     },
     {
@@ -70,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-17T22:44:52+07:00",
+      "last_evaluated_at": "2026-12-18T10:50:58+07:00",
       "consecutive_misses": 0
     },
     {
@@ -589,6 +591,31 @@
       "consecutive_misses": 0
     },
     {
+      "symbol": "TNG",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 0,
+      "advanced_score": 0,
+      "market_state": "DISTRIBUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 16.4,
+      "as_of": "2026-12-18",
+      "first_promoted_at": "2026-12-18T10:50:58+07:00",
+      "last_evaluated_at": "2026-12-18T10:50:58+07:00",
+      "consecutive_misses": 0
+    },
+    {
       "symbol": "TMG",
       "tier": "FIINQUANT_PRIORITY",
       "primary_source": "FIINQUANT",
@@ -728,10 +755,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 69.5,
-      "as_of": "2026-12-17",
+      "last_price": 69.4,
+      "as_of": "2026-12-18",
       "first_promoted_at": "2026-12-15T12:01:55+07:00",
-      "last_evaluated_at": "2026-12-17T18:05:24+07:00",
+      "last_evaluated_at": "2026-12-18T10:50:58+07:00",
       "consecutive_misses": 0
     },
     {
@@ -748,38 +775,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 9,
+      "win_score": 0,
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 43.45,
-      "as_of": "2026-12-17",
+      "last_price": 43.5,
+      "as_of": "2026-12-18",
       "first_promoted_at": "2026-12-16T10:01:48+07:00",
-      "last_evaluated_at": "2026-12-17T18:05:24+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "REE",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 0,
-      "market_state": "DISTRIBUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 45.35,
-      "as_of": "2026-12-17",
-      "first_promoted_at": "2026-12-17T10:56:21+07:00",
-      "last_evaluated_at": "2026-12-17T18:05:24+07:00",
+      "last_evaluated_at": "2026-12-18T10:50:58+07:00",
       "consecutive_misses": 0
     },
     {
@@ -797,13 +800,13 @@
       ],
       "attention_score": 134,
       "win_score": 24,
-      "advanced_score": 7,
+      "advanced_score": 12,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
       "last_price": 17.45,
       "as_of": "2026-12-17",
       "first_promoted_at": "2026-12-17T10:56:21+07:00",
-      "last_evaluated_at": "2026-12-17T18:05:24+07:00",
+      "last_evaluated_at": "2026-12-18T10:50:58+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -1503,6 +1506,7 @@
       "QPH",
       "QTC",
       "RAL",
+      "REE",
       "SAM",
       "SBR",
       "SBT",
@@ -1542,7 +1546,6 @@
       "TLG",
       "TLP",
       "TNC",
-      "TNG",
       "TNP",
       "TNS",
       "TNW",
@@ -2058,7 +2061,7 @@
       "KBS": 402,
       "DNSE": 443
     },
-    "evaluated_symbols": 4,
+    "evaluated_symbols": 203,
     "demote_after_scans": 3
   }
 }
