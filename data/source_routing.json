@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-21T14:05:04+07:00",
-  "last_mode": "afternoon_split",
+  "updated_at": "2026-12-21T16:16:02+07:00",
+  "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -37,19 +37,17 @@
         "DNSE"
       ],
       "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
         "portfolio_or_note"
       ],
       "attention_score": 145,
       "win_score": 0,
       "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 9.0,
-      "as_of": "2026-12-21",
+      "market_state": "NO_DATA",
+      "breakout_state": "NO_DATA",
+      "last_price": null,
+      "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +70,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -456,18 +454,17 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
       "win_score": 11,
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 25.65,
+      "last_price": 25.6,
       "as_of": "2026-12-21",
       "first_promoted_at": "2026-10-29T17:54:57+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -609,10 +606,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 16.5,
+      "last_price": 16.4,
       "as_of": "2026-12-21",
       "first_promoted_at": "2026-12-18T10:50:58+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -707,10 +704,10 @@
       "advanced_score": 0,
       "market_state": "DISTRIBUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 11.8,
-      "as_of": "2026-12-18",
+      "last_price": 11.2,
+      "as_of": "2026-12-21",
       "first_promoted_at": "2026-12-10T10:54:13+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -734,7 +731,7 @@
       "last_price": 28.2,
       "as_of": "2026-12-18",
       "first_promoted_at": "2026-12-15T15:28:58+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
       "consecutive_misses": 0
     },
     {
@@ -762,31 +759,7 @@
       "consecutive_misses": 0
     },
     {
-      "symbol": "SAB",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED"
-      ],
-      "attention_score": 134,
-      "win_score": 9,
-      "advanced_score": 9,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 43.55,
-      "as_of": "2026-12-21",
-      "first_promoted_at": "2026-12-16T10:01:48+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "RCC",
+      "symbol": "SFN",
       "tier": "FIINQUANT_PRIORITY",
       "primary_source": "FIINQUANT",
       "fallback_sources": [
@@ -800,14 +773,39 @@
         "state_transition"
       ],
       "attention_score": 134,
-      "win_score": 28,
-      "advanced_score": 2,
+      "win_score": 3,
+      "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 19.8,
-      "as_of": "2026-10-22",
-      "first_promoted_at": "2026-12-21T14:05:04+07:00",
-      "last_evaluated_at": "2026-12-21T14:05:04+07:00",
+      "last_price": 19.4,
+      "as_of": "2026-12-11",
+      "first_promoted_at": "2026-12-21T16:16:02+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "SEB",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 0,
+      "advanced_score": 0,
+      "market_state": "DISTRIBUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 40.4,
+      "as_of": "2026-12-21",
+      "first_promoted_at": "2026-12-21T16:16:02+07:00",
+      "last_evaluated_at": "2026-12-21T16:16:02+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -1064,6 +1062,7 @@
       "RGG",
       "RIC",
       "RTB",
+      "SAB",
       "SAC",
       "SAF",
       "SAS",
@@ -1516,6 +1515,7 @@
       "SDT",
       "SDU",
       "SDV",
+      "SEP",
       "SHA",
       "SHB",
       "SHP",
@@ -1925,6 +1925,7 @@
       "RYG",
       "SBA",
       "SBG",
+      "SBL",
       "SBS",
       "SBV",
       "SCG",
@@ -1933,7 +1934,6 @@
       "SDD",
       "SDP",
       "SDY",
-      "SEB",
       "SGB",
       "SGN",
       "SGT",
@@ -2053,14 +2053,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1232,
+    "standard_count": 1234,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
-      "VCI": 390,
-      "KBS": 401,
+      "VCI": 391,
+      "KBS": 402,
       "DNSE": 441
     },
-    "evaluated_symbols": 225,
+    "evaluated_symbols": 155,
     "demote_after_scans": 3
   }
 }
