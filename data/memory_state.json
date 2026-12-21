@@ -1,20 +1,60 @@
 {
   "version": 1,
-  "last_updated": "2026-12-21T16:16:02+07:00",
+  "last_updated": "2026-12-21T18:14:09+07:00",
   "last_mode": "eod",
   "strong_stocks": [],
-  "watchlist": [],
+  "watchlist": [
+    {
+      "symbol": "VIC",
+      "category": "watchlist",
+      "first_detected": "2026-12-21",
+      "last_seen": "2026-12-21",
+      "last_updated": "2026-12-21T18:14:09+07:00",
+      "last_mode": "eod",
+      "score": 66,
+      "win_score": 89,
+      "close": 243.5,
+      "sector": "BDS dan cu",
+      "setup": "VCP_BREAK",
+      "near_break": true,
+      "obv_up": true,
+      "failed_break": false,
+      "market_state": "OPPORTUNITY",
+      "daily_phase": "REACCUMULATION",
+      "weekly_phase": "REACCUMULATION",
+      "monthly_phase": "ACCUMULATION",
+      "breakout_state": "NEAR_BREAK",
+      "breakout_level": 253.8,
+      "reaccumulation": false,
+      "rsi": 63.3,
+      "mfi": 61.8,
+      "vol_ratio": 0.84,
+      "consolidation_days": 1,
+      "last_signal": "nen chat; vol kiet; OBV up; MFI tot; gan nen break; MTF CƠ HỘI; GẦN ĐIỂM BREAK",
+      "flags": [
+        "near_break",
+        "obv_up",
+        "mfi_ok",
+        "market_opportunity",
+        "near_break"
+      ],
+      "note": "",
+      "rs_score": 78,
+      "risk_reward": 5.99
+    }
+  ],
   "session_focus": [
     "NVL",
+    "QNS",
+    "SGC",
     "SMC",
+    "VIC",
     "ABB",
     "BAF",
     "DHA",
     "MSB",
     "PTD",
-    "QNS",
     "VGS",
-    "VIC",
     "BFC",
     "PPH",
     "GIL",
@@ -43,8 +83,7 @@
     "TVD",
     "TDB",
     "ICI",
-    "AMC",
-    "PJT"
+    "AMC"
   ],
   "retired": [
     {
@@ -507,7 +546,7 @@
     "retired_limit": 50,
     "description": "Bot memory for strong stocks, VCP/VSA watchlist, and priority focus symbols.",
     "strong_count": 0,
-    "watchlist_count": 0,
+    "watchlist_count": 1,
     "session_focus_count": 40,
     "retired_count": 12
   }

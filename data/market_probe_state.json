@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-21T15:16:05+07:00",
+  "updated_at": "2026-12-21T17:59:51+07:00",
   "mode": "eod",
   "result": {
-    "checked": 27,
+    "checked": 38,
     "with_previous": 27,
-    "changed": 27,
-    "unchanged": 0,
+    "changed": 0,
+    "unchanged": 27,
     "old_date": 0,
     "zero_volume": 0,
-    "no_data": 11,
+    "no_data": 0,
     "latest_dates": {
-      "2026-12-21": 27
+      "2026-12-21": 38
     },
-    "inactive": false,
-    "reason": "market_active changed 27/27",
+    "inactive": true,
+    "reason": "khong_doi 27/27",
     "policy": "scan_old",
     "action": "warn"
   },
@@ -66,6 +66,12 @@
       "close": 17.0,
       "volume": 2181400.0
     },
+    "FPT": {
+      "symbol": "FPT",
+      "latest_date": "2026-12-21",
+      "close": 47.05,
+      "volume": 6372000.0
+    },
     "FRT": {
       "symbol": "FRT",
       "latest_date": "2026-12-21",
@@ -78,11 +84,29 @@
       "close": 69.6,
       "volume": 360000.0
     },
+    "GMD": {
+      "symbol": "GMD",
+      "latest_date": "2026-12-21",
+      "close": 47.5,
+      "volume": 915700.0
+    },
     "HCM": {
       "symbol": "HCM",
       "latest_date": "2026-12-21",
       "close": 22.25,
       "volume": 3338200.0
+    },
+    "HDB": {
+      "symbol": "HDB",
+      "latest_date": "2026-12-21",
+      "close": 20.25,
+      "volume": 13030700.0
+    },
+    "HPG": {
+      "symbol": "HPG",
+      "latest_date": "2026-12-21",
+      "close": 19.35,
+      "volume": 18798700.0
     },
     "HSG": {
       "symbol": "HSG",
@@ -138,11 +162,23 @@
       "close": 15.75,
       "volume": 2874700.0
     },
+    "PVS": {
+      "symbol": "PVS",
+      "latest_date": "2026-12-21",
+      "close": 26.2,
+      "volume": 2114200.0
+    },
     "SSI": {
       "symbol": "SSI",
       "latest_date": "2026-12-21",
       "close": 17.9,
       "volume": 14689300.0
+    },
+    "STB": {
+      "symbol": "STB",
+      "latest_date": "2026-12-21",
+      "close": 67.5,
+      "volume": 1682900.0
     },
     "TCB": {
       "symbol": "TCB",
@@ -162,6 +198,30 @@
       "close": 16.5,
       "volume": 8773000.0
     },
+    "VHM": {
+      "symbol": "VHM",
+      "latest_date": "2026-12-21",
+      "close": 53.4,
+      "volume": 5641600.0
+    },
+    "VIC": {
+      "symbol": "VIC",
+      "latest_date": "2026-12-21",
+      "close": 243.5,
+      "volume": 1393700.0
+    },
+    "VIX": {
+      "symbol": "VIX",
+      "latest_date": "2026-12-21",
+      "close": 11.5,
+      "volume": 28348300.0
+    },
+    "VND": {
+      "symbol": "VND",
+      "latest_date": "2026-12-21",
+      "close": 12.8,
+      "volume": 8767200.0
+    },
     "VNINDEX": {
       "symbol": "VNINDEX",
       "latest_date": "2026-12-21",
@@ -179,6 +239,12 @@
       "latest_date": "2026-12-21",
       "close": 18.9,
       "volume": 12576100.0
+    },
+    "VRE": {
+      "symbol": "VRE",
+      "latest_date": "2026-12-21",
+      "close": 21.95,
+      "volume": 3863100.0
     }
   }
 }
