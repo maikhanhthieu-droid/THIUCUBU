@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-22T15:21:06+07:00",
+  "updated_at": "2026-12-22T17:55:46+07:00",
   "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
@@ -49,7 +49,7 @@
       "last_price": 8.9,
       "as_of": "2026-12-22",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-22T15:21:06+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-22T15:21:06+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
       "consecutive_misses": 0
     },
     {
@@ -446,7 +446,7 @@
       "consecutive_misses": 0
     },
     {
-      "symbol": "TUG",
+      "symbol": "TTT",
       "tier": "FIINQUANT_PRIORITY",
       "primary_source": "FIINQUANT",
       "fallback_sources": [
@@ -459,39 +459,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 12,
+      "win_score": 0,
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 12.5,
-      "as_of": "2026-12-09",
-      "first_promoted_at": "2026-10-27T16:56:26+07:00",
-      "last_evaluated_at": "2026-12-10T15:24:40+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "TTT",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
-      ],
-      "attention_score": 134,
-      "win_score": 2,
-      "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 28.0,
-      "as_of": "2026-12-10",
+      "last_price": 28.5,
+      "as_of": "2026-12-22",
       "first_promoted_at": "2026-12-10T15:24:40+07:00",
-      "last_evaluated_at": "2026-12-10T15:24:40+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
       "consecutive_misses": 0
     },
     {
@@ -505,17 +480,68 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED"
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
       ],
       "attention_score": 134,
       "win_score": 42,
-      "advanced_score": 12,
+      "advanced_score": 17,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 7.0,
-      "as_of": "2026-12-08",
+      "last_price": 7.2,
+      "as_of": "2026-12-18",
       "first_promoted_at": "2026-11-03T22:09:27+07:00",
-      "last_evaluated_at": "2026-12-10T15:24:40+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "TTN",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 0,
+      "advanced_score": 0,
+      "market_state": "DISTRIBUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 10.7,
+      "as_of": "2026-12-22",
+      "first_promoted_at": "2026-12-22T17:55:46+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "TTG",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 13,
+      "advanced_score": 0,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 18.5,
+      "as_of": "2026-12-22",
+      "first_promoted_at": "2026-12-22T17:55:46+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
       "consecutive_misses": 0
     },
     {
@@ -539,7 +565,7 @@
       "last_price": 1.83,
       "as_of": "2023-07-06",
       "first_promoted_at": "2026-12-10T15:24:40+07:00",
-      "last_evaluated_at": "2026-12-10T15:24:40+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
       "consecutive_misses": 0
     },
     {
@@ -563,7 +589,57 @@
       "last_price": 11.0,
       "as_of": "2026-11-17",
       "first_promoted_at": "2026-12-10T15:24:40+07:00",
-      "last_evaluated_at": "2026-12-10T15:24:40+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "TSC",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 0,
+      "advanced_score": 0,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 1.51,
+      "as_of": "2026-12-22",
+      "first_promoted_at": "2026-12-22T17:55:46+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
+      "consecutive_misses": 0
+    },
+    {
+      "symbol": "TSA",
+      "tier": "FIINQUANT_PRIORITY",
+      "primary_source": "FIINQUANT",
+      "fallback_sources": [
+        "VCI",
+        "KBS",
+        "DNSE"
+      ],
+      "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "state_transition"
+      ],
+      "attention_score": 134,
+      "win_score": 15,
+      "advanced_score": 0,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 10.8,
+      "as_of": "2026-12-22",
+      "first_promoted_at": "2026-12-22T17:55:46+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
       "consecutive_misses": 0
     },
     {
@@ -587,7 +663,7 @@
       "last_price": 16.0,
       "as_of": "2026-12-22",
       "first_promoted_at": "2026-12-18T10:50:58+07:00",
-      "last_evaluated_at": "2026-12-22T15:21:06+07:00",
+      "last_evaluated_at": "2026-12-22T17:55:46+07:00",
       "consecutive_misses": 0
     },
     {
@@ -735,80 +811,6 @@
       "as_of": "2026-12-21",
       "first_promoted_at": "2026-12-22T14:09:52+07:00",
       "last_evaluated_at": "2026-12-22T14:09:52+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "TCH",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 11.25,
-      "as_of": "2026-12-22",
-      "first_promoted_at": "2026-12-10T10:54:13+07:00",
-      "last_evaluated_at": "2026-12-22T15:21:06+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "TBD",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 0,
-      "market_state": "DISTRIBUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 70.0,
-      "as_of": "2026-11-16",
-      "first_promoted_at": "2026-12-22T14:09:52+07:00",
-      "last_evaluated_at": "2026-12-22T14:09:52+07:00",
-      "consecutive_misses": 0
-    },
-    {
-      "symbol": "SVG",
-      "tier": "FIINQUANT_PRIORITY",
-      "primary_source": "FIINQUANT",
-      "fallback_sources": [
-        "VCI",
-        "KBS",
-        "DNSE"
-      ],
-      "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
-      ],
-      "attention_score": 134,
-      "win_score": 0,
-      "advanced_score": 0,
-      "market_state": "CAUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 3.5,
-      "as_of": "2026-12-03",
-      "first_promoted_at": "2026-12-22T10:56:08+07:00",
-      "last_evaluated_at": "2026-12-22T10:56:08+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -1150,6 +1152,7 @@
       "TTF",
       "TTH",
       "TTL",
+      "TUG",
       "TVN",
       "TVS",
       "UCT",
@@ -1559,9 +1562,7 @@
       "TPS",
       "TRA",
       "TRT",
-      "TSA",
       "TTE",
-      "TTN",
       "TTZ",
       "TV2",
       "TVA",
@@ -1961,6 +1962,7 @@
       "SZG",
       "TAR",
       "TCD",
+      "TCH",
       "TCM",
       "TCT",
       "TCX",
@@ -1990,10 +1992,8 @@
       "TPC",
       "TPP",
       "TRV",
-      "TSC",
       "TSD",
       "TTA",
-      "TTG",
       "TVB",
       "TVD",
       "TVT",
@@ -2057,14 +2057,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1235,
+    "standard_count": 1233,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
-      "VCI": 390,
-      "KBS": 405,
-      "DNSE": 440
+      "VCI": 391,
+      "KBS": 403,
+      "DNSE": 439
     },
-    "evaluated_symbols": 209,
+    "evaluated_symbols": 208,
     "demote_after_scans": 3
   }
 }
