@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-24T15:08:51+07:00",
+  "updated_at": "2026-12-24T17:46:25+07:00",
   "mode": "eod",
   "result": {
     "checked": 38,
-    "with_previous": 5,
-    "changed": 5,
-    "unchanged": 0,
+    "with_previous": 38,
+    "changed": 1,
+    "unchanged": 37,
     "old_date": 1,
     "zero_volume": 0,
     "no_data": 0,
@@ -13,8 +13,8 @@
       "2026-12-24": 37,
       "2026-12-23": 1
     },
-    "inactive": false,
-    "reason": "market_active changed 5/5",
+    "inactive": true,
+    "reason": "khong_doi 37/38",
     "policy": "scan_old",
     "action": "warn"
   },
@@ -167,7 +167,7 @@
       "symbol": "PVS",
       "latest_date": "2026-12-23",
       "close": 25.3,
-      "volume": 2832400.0
+      "volume": 2835000.0
     },
     "SSI": {
       "symbol": "SSI",
