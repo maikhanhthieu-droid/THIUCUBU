@@ -2,26 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261212225449-390791ee",
-      "mode": "weekend_full",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-12-12T22:54:49+07:00",
-      "updated_at": "2026-12-12T22:54:49+07:00"
-    },
-    {
-      "run_id": "20261212225449-390791ee",
-      "mode": "weekend_full",
-      "status": "success",
-      "finished_at": "2026-12-12T23:22:43+07:00",
-      "success_count": 194,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 1674.7,
-      "telegram_sent": true,
-      "updated_at": "2026-12-12T23:22:43+07:00"
-    },
-    {
       "run_id": "20261213061824-668bec11",
       "mode": "weekend_full",
       "trigger": "schedule",
@@ -1363,7 +1343,83 @@
         "save_sec": 0.3
       },
       "updated_at": "2026-12-24T10:53:39+07:00"
+    },
+    {
+      "run_id": "20261224133151-59da215e",
+      "mode": "afternoon_split",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-24T13:31:51+07:00",
+      "updated_at": "2026-12-24T13:31:51+07:00"
+    },
+    {
+      "run_id": "20261224133151-59da215e",
+      "mode": "afternoon_split",
+      "status": "success",
+      "finished_at": "2026-12-24T14:18:31+07:00",
+      "success_count": 5,
+      "failed_count": 55,
+      "failed_symbols": [
+        "ABB",
+        "ABW",
+        "ACB",
+        "BAF",
+        "BFC",
+        "BSI",
+        "BSR",
+        "DCM",
+        "DGC",
+        "DHA",
+        "DIG",
+        "DPM",
+        "FPT",
+        "FRT",
+        "GAS",
+        "GIL",
+        "GMD",
+        "HDB",
+        "HPG",
+        "HSG",
+        "KDH",
+        "MBB",
+        "MSB",
+        "MSN",
+        "MWG",
+        "NKG",
+        "NLG",
+        "NVL",
+        "PNJ",
+        "PPH",
+        "PTD",
+        "PVD",
+        "PVS",
+        "QNS",
+        "SAB",
+        "SGC",
+        "SMC",
+        "SRA",
+        "SSI",
+        "STB",
+        "SVC",
+        "SWC",
+        "SZB",
+        "TCB",
+        "VAF",
+        "VCI",
+        "VGS",
+        "VHM",
+        "VIC",
+        "VIX"
+      ],
+      "elapsed_sec": 2795.2,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 2688.28,
+        "metrics_sec": 2.35,
+        "save_sec": 0.03
+      },
+      "updated_at": "2026-12-24T14:18:31+07:00"
     }
   ],
-  "last_updated": "2026-12-24T10:53:39+07:00"
+  "last_updated": "2026-12-24T14:18:31+07:00"
 }

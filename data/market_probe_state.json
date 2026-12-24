@@ -1,251 +1,53 @@
 {
-  "updated_at": "2026-12-24T10:35:20+07:00",
-  "mode": "morning_broad",
+  "updated_at": "2026-12-24T14:04:37+07:00",
+  "mode": "afternoon_split",
   "result": {
-    "checked": 38,
-    "with_previous": 38,
-    "changed": 37,
-    "unchanged": 1,
-    "old_date": 1,
+    "checked": 5,
+    "with_previous": 5,
+    "changed": 5,
+    "unchanged": 0,
+    "old_date": 2,
     "zero_volume": 0,
-    "no_data": 0,
+    "no_data": 33,
     "latest_dates": {
-      "2026-12-24": 37,
-      "2026-12-23": 1
+      "2026-12-24": 3,
+      "2026-12-23": 2
     },
     "inactive": false,
-    "reason": "market_active changed 37/38",
+    "reason": "chua_du_mau 5/24",
     "policy": "scan_old",
     "action": "warn"
   },
   "symbols": {
-    "ACB": {
-      "symbol": "ACB",
-      "latest_date": "2026-12-24",
-      "close": 18.75,
-      "volume": 5048900.0
-    },
     "BID": {
       "symbol": "BID",
       "latest_date": "2026-12-24",
-      "close": 23.45,
-      "volume": 1445800.0
-    },
-    "BSR": {
-      "symbol": "BSR",
-      "latest_date": "2026-12-24",
-      "close": 19.2,
-      "volume": 4148200.0
+      "close": 23.3,
+      "volume": 2866000.0
     },
     "CTG": {
       "symbol": "CTG",
-      "latest_date": "2026-12-24",
-      "close": 28.1,
-      "volume": 764900.0
-    },
-    "DCM": {
-      "symbol": "DCM",
-      "latest_date": "2026-12-24",
-      "close": 26.35,
-      "volume": 536600.0
-    },
-    "DGC": {
-      "symbol": "DGC",
-      "latest_date": "2026-12-24",
-      "close": 31.95,
-      "volume": 132900.0
-    },
-    "DIG": {
-      "symbol": "DIG",
-      "latest_date": "2026-12-24",
-      "close": 8.28,
-      "volume": 912200.0
-    },
-    "DPM": {
-      "symbol": "DPM",
-      "latest_date": "2026-12-24",
-      "close": 16.35,
-      "volume": 904900.0
-    },
-    "FPT": {
-      "symbol": "FPT",
-      "latest_date": "2026-12-24",
-      "close": 47.15,
-      "volume": 1043600.0
-    },
-    "FRT": {
-      "symbol": "FRT",
-      "latest_date": "2026-12-24",
-      "close": 143.0,
-      "volume": 46800.0
-    },
-    "GAS": {
-      "symbol": "GAS",
-      "latest_date": "2026-12-24",
-      "close": 70.3,
-      "volume": 90000.0
-    },
-    "GMD": {
-      "symbol": "GMD",
-      "latest_date": "2026-12-24",
-      "close": 45.65,
-      "volume": 222000.0
+      "latest_date": "2026-12-23",
+      "close": 28.5,
+      "volume": 4993300.0
     },
     "HCM": {
       "symbol": "HCM",
-      "latest_date": "2026-12-24",
-      "close": 21.85,
-      "volume": 331600.0
-    },
-    "HDB": {
-      "symbol": "HDB",
-      "latest_date": "2026-12-24",
-      "close": 20.0,
-      "volume": 3315800.0
-    },
-    "HPG": {
-      "symbol": "HPG",
-      "latest_date": "2026-12-24",
-      "close": 18.8,
-      "volume": 3902800.0
-    },
-    "HSG": {
-      "symbol": "HSG",
-      "latest_date": "2026-12-24",
-      "close": 9.78,
-      "volume": 1151000.0
-    },
-    "KDH": {
-      "symbol": "KDH",
-      "latest_date": "2026-12-24",
-      "close": 12.3,
-      "volume": 991200.0
-    },
-    "MBB": {
-      "symbol": "MBB",
-      "latest_date": "2026-12-24",
-      "close": 17.4,
-      "volume": 2420100.0
-    },
-    "MSN": {
-      "symbol": "MSN",
-      "latest_date": "2026-12-24",
-      "close": 62.4,
-      "volume": 542500.0
-    },
-    "MWG": {
-      "symbol": "MWG",
-      "latest_date": "2026-12-24",
-      "close": 66.0,
-      "volume": 1029200.0
-    },
-    "NKG": {
-      "symbol": "NKG",
-      "latest_date": "2026-12-24",
-      "close": 10.05,
-      "volume": 985200.0
-    },
-    "NLG": {
-      "symbol": "NLG",
-      "latest_date": "2026-12-24",
-      "close": 17.7,
-      "volume": 369400.0
-    },
-    "PNJ": {
-      "symbol": "PNJ",
-      "latest_date": "2026-12-24",
-      "close": 12.8,
-      "volume": 1660500.0
-    },
-    "PVD": {
-      "symbol": "PVD",
-      "latest_date": "2026-12-24",
-      "close": 15.0,
-      "volume": 1811800.0
-    },
-    "PVS": {
-      "symbol": "PVS",
       "latest_date": "2026-12-23",
-      "close": 25.3,
-      "volume": 2835000.0
-    },
-    "SSI": {
-      "symbol": "SSI",
-      "latest_date": "2026-12-24",
-      "close": 17.55,
-      "volume": 6857800.0
-    },
-    "STB": {
-      "symbol": "STB",
-      "latest_date": "2026-12-24",
-      "close": 66.8,
-      "volume": 134400.0
-    },
-    "TCB": {
-      "symbol": "TCB",
-      "latest_date": "2026-12-24",
-      "close": 18.85,
-      "volume": 2854100.0
+      "close": 22.1,
+      "volume": 1525300.0
     },
     "VCB": {
       "symbol": "VCB",
       "latest_date": "2026-12-24",
-      "close": 45.1,
-      "volume": 1379400.0
-    },
-    "VCI": {
-      "symbol": "VCI",
-      "latest_date": "2026-12-24",
-      "close": 16.3,
-      "volume": 1554100.0
-    },
-    "VHM": {
-      "symbol": "VHM",
-      "latest_date": "2026-12-24",
-      "close": 50.3,
-      "volume": 2401600.0
-    },
-    "VIC": {
-      "symbol": "VIC",
-      "latest_date": "2026-12-24",
-      "close": 237.8,
-      "volume": 357600.0
-    },
-    "VIX": {
-      "symbol": "VIX",
-      "latest_date": "2026-12-24",
-      "close": 11.45,
-      "volume": 4823100.0
-    },
-    "VND": {
-      "symbol": "VND",
-      "latest_date": "2026-12-24",
-      "close": 12.65,
-      "volume": 1680700.0
+      "close": 44.85,
+      "volume": 3067800.0
     },
     "VNINDEX": {
       "symbol": "VNINDEX",
       "latest_date": "2026-12-24",
-      "close": 1588.34,
-      "volume": 124672805.0
-    },
-    "VNM": {
-      "symbol": "VNM",
-      "latest_date": "2026-12-24",
-      "close": 54.9,
-      "volume": 701500.0
-    },
-    "VPB": {
-      "symbol": "VPB",
-      "latest_date": "2026-12-24",
-      "close": 18.35,
-      "volume": 2651600.0
-    },
-    "VRE": {
-      "symbol": "VRE",
-      "latest_date": "2026-12-24",
-      "close": 22.1,
-      "volume": 902600.0
+      "close": 1582.55,
+      "volume": 358149109.0
     }
   }
 }
