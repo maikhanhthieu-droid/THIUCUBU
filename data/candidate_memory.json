@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.dual_memory.v4",
-  "updated_at": "2026-12-25T19:01:34+07:00",
+  "updated_at": "2026-12-25T19:24:58+07:00",
   "last_trading_date": "2026-12-25",
   "active_candidates": {
     "VIC": {
@@ -10,7 +10,7 @@
       "last_seen_at": "2026-12-25",
       "sessions_tracked": 13,
       "origin_tag": "L2_OPPORTUNITY",
-      "current_stream": "memory_hold",
+      "current_stream": "opportunity",
       "peak_score": 69,
       "last_score": 35,
       "entry_note": "Cơ hội hành động đa khung"
@@ -250,7 +250,7 @@
       "last_seen_at": "2026-12-25",
       "sessions_tracked": 12,
       "origin_tag": "L4_BOTTOM_DIV",
-      "current_stream": "memory_hold",
+      "current_stream": "technical",
       "peak_score": 95,
       "last_score": 95,
       "entry_note": "Phân kỳ / Tạo đáy sớm"
@@ -1447,24 +1447,24 @@
       "symbol": "DHD",
       "sector": "Other",
       "added_at": "2026-12-15",
-      "last_seen_at": "2026-12-15",
+      "last_seen_at": "2026-12-25",
       "sessions_tracked": 9,
       "origin_tag": "L2_OPPORTUNITY",
-      "current_stream": "memory_hold",
+      "current_stream": "opportunity",
       "peak_score": 35,
-      "last_score": 35,
+      "last_score": 33,
       "entry_note": "Cơ hội hành động đa khung"
     },
     "DHN": {
       "symbol": "DHN",
       "sector": "Other",
       "added_at": "2026-12-15",
-      "last_seen_at": "2026-12-15",
+      "last_seen_at": "2026-12-25",
       "sessions_tracked": 9,
       "origin_tag": "L2_OPPORTUNITY",
-      "current_stream": "memory_hold",
-      "peak_score": 26,
-      "last_score": 26,
+      "current_stream": "opportunity",
+      "peak_score": 33,
+      "last_score": 33,
       "entry_note": "Cơ hội hành động đa khung"
     },
     "DTD": {
@@ -4726,7 +4726,7 @@
       "last_seen_at": "2026-12-25",
       "sessions_tracked": 1,
       "origin_tag": "L4_BOTTOM_DIV",
-      "current_stream": "memory_hold",
+      "current_stream": "technical",
       "peak_score": 80,
       "last_score": 80,
       "entry_note": "Phân kỳ / Tạo đáy sớm"
@@ -5138,6 +5138,18 @@
       "peak_score": 22,
       "last_score": 22,
       "entry_note": "Phân kỳ / Tạo đáy sớm"
+    },
+    "DCG": {
+      "symbol": "DCG",
+      "sector": "Other",
+      "added_at": "2026-12-25",
+      "last_seen_at": "2026-12-25",
+      "sessions_tracked": 1,
+      "origin_tag": "L2_OPPORTUNITY",
+      "current_stream": "opportunity",
+      "peak_score": 21,
+      "last_score": 21,
+      "entry_note": "Cơ hội hành động đa khung"
     },
     "DHM": {
       "symbol": "DHM",
@@ -6437,7 +6449,9 @@
       "DID"
     ],
     "promoted_to_l2_l3": [
-      "ABB"
+      "ABB",
+      "DHD",
+      "DHN"
     ],
     "evicted_by_l5": [
       {

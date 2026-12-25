@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T19:04:46+07:00",
+  "updated_at": "2026-12-25T19:25:09+07:00",
   "sources": {
     "FIINQUANT": {
       "source": "FIINQUANT",
@@ -19,7 +19,7 @@
       "source": "SSI",
       "rpm_limit": 25,
       "effective_rpm": 17.5,
-      "attempts": 21,
+      "attempts": 24,
       "successes": 0,
       "failures": 0,
       "rate_limit_failures": 0,
@@ -33,52 +33,52 @@
       "source": "VCI",
       "rpm_limit": 20,
       "effective_rpm": 14.0,
-      "attempts": 107,
-      "successes": 0,
-      "failures": 2,
+      "attempts": 84,
+      "successes": 60,
+      "failures": 0,
       "rate_limit_failures": 0,
-      "transient_failures": 101,
-      "parked_count": 33,
+      "transient_failures": 0,
+      "parked_count": 0,
       "disabled": false,
-      "last_error": "transient",
-      "health_score": 0
+      "last_error": "",
+      "health_score": 71
     },
     "KBS": {
       "source": "KBS",
       "rpm_limit": 20,
       "effective_rpm": 14.0,
-      "attempts": 179,
-      "successes": 157,
+      "attempts": 102,
+      "successes": 78,
       "failures": 0,
       "rate_limit_failures": 0,
       "transient_failures": 0,
       "parked_count": 0,
       "disabled": false,
       "last_error": "",
-      "health_score": 87
+      "health_score": 76
     },
     "DNSE": {
       "source": "DNSE",
       "rpm_limit": 15,
       "effective_rpm": 10.5,
-      "attempts": 94,
-      "successes": 70,
+      "attempts": 96,
+      "successes": 71,
       "failures": 0,
       "rate_limit_failures": 0,
       "transient_failures": 0,
       "parked_count": 0,
       "disabled": false,
       "last_error": "",
-      "health_score": 74
+      "health_score": 73
     }
   },
   "fiinquant_monthly_budget": {
     "enabled": true,
     "period": "2026-12",
-    "used": 317,
+    "used": 328,
     "limit": 70000,
-    "remaining": 69683,
-    "usage_pct": 0.453
+    "remaining": 69672,
+    "usage_pct": 0.469
   },
   "symbol_provenance": {
     "AAA": {
@@ -86,7 +86,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:09:02+07:00",
+      "observed_at": "2026-12-25T19:13:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -96,7 +96,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:09:04+07:00",
+      "observed_at": "2026-12-25T19:13:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -104,9 +104,9 @@
     "ACB": {
       "symbol": "ACB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:25+07:00",
+      "observed_at": "2026-12-25T19:08:58+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -116,7 +116,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:09:07+07:00",
+      "observed_at": "2026-12-25T19:13:34+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -126,7 +126,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:09:12+07:00",
+      "observed_at": "2026-12-25T19:13:39+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -134,9 +134,9 @@
     "ASM": {
       "symbol": "ASM",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:55:01+07:00",
+      "observed_at": "2026-12-25T19:13:35+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -146,7 +146,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:10:59+07:00",
+      "observed_at": "2026-12-25T19:13:44+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -156,7 +156,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:11:00+07:00",
+      "observed_at": "2026-12-25T19:13:40+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -166,7 +166,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:11:10+07:00",
+      "observed_at": "2026-12-25T19:13:50+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -174,9 +174,9 @@
     "BFC": {
       "symbol": "BFC",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:59:34+07:00",
+      "observed_at": "2026-12-25T19:13:46+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -186,7 +186,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:03+07:00",
+      "observed_at": "2026-12-25T19:08:52+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -196,7 +196,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:11:24+07:00",
+      "observed_at": "2026-12-25T19:14:01+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -206,7 +206,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:12:34+07:00",
+      "observed_at": "2026-12-25T19:14:14+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -214,9 +214,9 @@
     "BSI": {
       "symbol": "BSI",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:59:44+07:00",
+      "observed_at": "2026-12-25T19:14:13+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -226,7 +226,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:25+07:00",
+      "observed_at": "2026-12-25T19:09:52+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -236,7 +236,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:12:38+07:00",
+      "observed_at": "2026-12-25T19:14:19+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -246,7 +246,7 @@
       "as_of": "2026-12-23",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:12:43+07:00",
+      "observed_at": "2026-12-25T19:14:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -256,7 +256,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:12:40+07:00",
+      "observed_at": "2026-12-25T19:14:15+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -266,7 +266,7 @@
       "as_of": "2026-12-23",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:12:48+07:00",
+      "observed_at": "2026-12-25T19:14:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -274,9 +274,9 @@
     "CII": {
       "symbol": "CII",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T19:00:21+07:00",
+      "observed_at": "2026-12-25T19:14:20+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -286,7 +286,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:12:53+07:00",
+      "observed_at": "2026-12-25T19:14:35+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -296,7 +296,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:12:58+07:00",
+      "observed_at": "2026-12-25T19:14:40+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -306,7 +306,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:13:03+07:00",
+      "observed_at": "2026-12-25T19:14:45+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -316,7 +316,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:13:08+07:00",
+      "observed_at": "2026-12-25T19:14:51+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -326,7 +326,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:13:09+07:00",
+      "observed_at": "2026-12-25T19:14:41+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -336,7 +336,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:14:17+07:00",
+      "observed_at": "2026-12-25T19:14:56+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -346,7 +346,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:01+07:00",
+      "observed_at": "2026-12-25T19:08:50+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -354,9 +354,19 @@
     "CTR": {
       "symbol": "CTR",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T19:00:15+07:00",
+      "observed_at": "2026-12-25T19:14:56+07:00",
+      "price_unit": "thousand_vnd",
+      "unit_scale_applied": 1.0,
+      "unit_repaired_from_cache": false
+    },
+    "CTS": {
+      "symbol": "CTS",
+      "as_of": "2026-12-25",
+      "data_source": "DNSE",
+      "cache_status": "live",
+      "observed_at": "2026-12-25T19:15:02+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -364,9 +374,9 @@
     "D2D": {
       "symbol": "D2D",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:16:55+07:00",
+      "observed_at": "2026-12-25T19:15:01+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -376,7 +386,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:03:22+07:00",
+      "observed_at": "2026-12-25T19:10:27+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -386,7 +396,7 @@
       "as_of": "2026-12-17",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:03:24+07:00",
+      "observed_at": "2026-12-25T19:10:30+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -396,7 +406,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:16:15+07:00",
+      "observed_at": "2026-12-25T19:15:08+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -406,7 +416,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:03:29+07:00",
+      "observed_at": "2026-12-25T19:10:35+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -416,7 +426,7 @@
       "as_of": "2026-12-18",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:03:33+07:00",
+      "observed_at": "2026-12-25T19:10:44+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -426,7 +436,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:03:44+07:00",
+      "observed_at": "2026-12-25T19:10:50+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -436,7 +446,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:03:40+07:00",
+      "observed_at": "2026-12-25T19:10:41+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -444,9 +454,9 @@
     "DCG": {
       "symbol": "DCG",
       "as_of": "2026-12-18",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:54:18+07:00",
+      "observed_at": "2026-12-25T19:10:43+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -456,7 +466,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:04:52+07:00",
+      "observed_at": "2026-12-25T19:10:48+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -466,7 +476,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:31+07:00",
+      "observed_at": "2026-12-25T19:10:00+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -476,7 +486,7 @@
       "as_of": "2026-12-24",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:04:59+07:00",
+      "observed_at": "2026-12-25T19:10:55+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -484,9 +494,9 @@
     "DCS": {
       "symbol": "DCS",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:47+07:00",
+      "observed_at": "2026-12-25T19:11:26+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -494,9 +504,9 @@
     "DCT": {
       "symbol": "DCT",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:52+07:00",
+      "observed_at": "2026-12-25T19:11:21+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -506,7 +516,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:19+07:00",
+      "observed_at": "2026-12-25T19:11:22+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -516,7 +526,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:26+07:00",
+      "observed_at": "2026-12-25T19:11:23+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -526,7 +536,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:27+07:00",
+      "observed_at": "2026-12-25T19:11:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -536,7 +546,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:49+07:00",
+      "observed_at": "2026-12-25T19:11:43+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -546,7 +556,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:56+07:00",
+      "observed_at": "2026-12-25T19:11:50+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -556,7 +566,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:16:22+07:00",
+      "observed_at": "2026-12-25T19:15:15+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -566,7 +576,7 @@
       "as_of": "2026-12-24",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:05:57+07:00",
+      "observed_at": "2026-12-25T19:11:44+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -576,7 +586,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:06:02+07:00",
+      "observed_at": "2026-12-25T19:11:49+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -586,7 +596,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:30+07:00",
+      "observed_at": "2026-12-25T19:09:57+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -596,7 +606,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:06:03+07:00",
+      "observed_at": "2026-12-25T19:12:03+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -606,7 +616,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:16:28+07:00",
+      "observed_at": "2026-12-25T19:15:22+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -614,9 +624,9 @@
     "DHA": {
       "symbol": "DHA",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:21:25+07:00",
+      "observed_at": "2026-12-25T19:15:10+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -626,7 +636,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:06:09+07:00",
+      "observed_at": "2026-12-25T19:12:09+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -636,7 +646,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:01+07:00",
+      "observed_at": "2026-12-25T19:12:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -644,9 +654,9 @@
     "DHD": {
       "symbol": "DHD",
       "as_of": "2026-12-24",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:54:34+07:00",
+      "observed_at": "2026-12-25T19:12:23+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -656,7 +666,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:07+07:00",
+      "observed_at": "2026-12-25T19:12:22+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -666,7 +676,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:04+07:00",
+      "observed_at": "2026-12-25T19:12:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -674,9 +684,9 @@
     "DHN": {
       "symbol": "DHN",
       "as_of": "2026-12-18",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:54:39+07:00",
+      "observed_at": "2026-12-25T19:12:28+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -686,7 +696,7 @@
       "as_of": "2026-12-16",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:08+07:00",
+      "observed_at": "2026-12-25T19:12:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -696,7 +706,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:14+07:00",
+      "observed_at": "2026-12-25T19:12:36+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -706,7 +716,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:21+07:00",
+      "observed_at": "2026-12-25T19:12:43+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -716,7 +726,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:27+07:00",
+      "observed_at": "2026-12-25T19:12:49+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -726,7 +736,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:40+07:00",
+      "observed_at": "2026-12-25T19:10:07+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -736,7 +746,7 @@
       "as_of": "2026-12-23",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:07:28+07:00",
+      "observed_at": "2026-12-25T19:12:37+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -746,7 +756,7 @@
       "as_of": "2026-12-18",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:08:32+07:00",
+      "observed_at": "2026-12-25T19:13:03+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -754,9 +764,9 @@
     "DLG": {
       "symbol": "DLG",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:11:19+07:00",
+      "observed_at": "2026-12-25T19:13:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -766,7 +776,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:16:39+07:00",
+      "observed_at": "2026-12-25T19:15:11+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -776,7 +786,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:36+07:00",
+      "observed_at": "2026-12-25T19:10:02+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -786,7 +796,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:16:48+07:00",
+      "observed_at": "2026-12-25T19:15:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -796,7 +806,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:16:55+07:00",
+      "observed_at": "2026-12-25T19:15:36+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -806,7 +816,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:17:02+07:00",
+      "observed_at": "2026-12-25T19:15:43+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -814,9 +824,9 @@
     "DXG": {
       "symbol": "DXG",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:21:59+07:00",
+      "observed_at": "2026-12-25T19:15:46+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -826,7 +836,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:17:49+07:00",
+      "observed_at": "2026-12-25T19:15:47+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -836,7 +846,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:17:53+07:00",
+      "observed_at": "2026-12-25T19:15:52+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -846,7 +856,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:17:51+07:00",
+      "observed_at": "2026-12-25T19:15:50+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -856,7 +866,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:17:57+07:00",
+      "observed_at": "2026-12-25T19:15:57+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -864,9 +874,9 @@
     "FCN": {
       "symbol": "FCN",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T19:04:45+07:00",
+      "observed_at": "2026-12-25T19:15:51+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -876,7 +886,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:18:04+07:00",
+      "observed_at": "2026-12-25T19:16:03+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -886,7 +896,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:18:06+07:00",
+      "observed_at": "2026-12-25T19:15:57+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -896,7 +906,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:18:11+07:00",
+      "observed_at": "2026-12-25T19:09:34+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -906,7 +916,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:59:43+07:00",
+      "observed_at": "2026-12-25T19:09:39+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -914,9 +924,9 @@
     "FTS": {
       "symbol": "FTS",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:10+07:00",
+      "observed_at": "2026-12-25T19:15:58+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -924,9 +934,9 @@
     "G36": {
       "symbol": "G36",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:16+07:00",
+      "observed_at": "2026-12-25T19:16:04+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -936,7 +946,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:18+07:00",
+      "observed_at": "2026-12-25T19:09:47+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -944,9 +954,9 @@
     "GEG": {
       "symbol": "GEG",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:21+07:00",
+      "observed_at": "2026-12-25T19:16:08+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -956,7 +966,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:21:29+07:00",
+      "observed_at": "2026-12-25T19:16:05+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -964,9 +974,9 @@
     "GMD": {
       "symbol": "GMD",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:26+07:00",
+      "observed_at": "2026-12-25T19:10:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -976,7 +986,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:21:44+07:00",
+      "observed_at": "2026-12-25T19:16:11+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -986,7 +996,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:21:46+07:00",
+      "observed_at": "2026-12-25T19:16:11+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -994,19 +1004,19 @@
     "HAH": {
       "symbol": "HAH",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:26:54+07:00",
+      "observed_at": "2026-12-25T19:16:14+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
     },
     "HBC": {
       "symbol": "HBC",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:16+07:00",
+      "observed_at": "2026-12-25T19:16:18+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1016,7 +1026,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:56:02+07:00",
+      "observed_at": "2026-12-25T19:09:18+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1024,9 +1034,9 @@
     "HDB": {
       "symbol": "HDB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:12+07:00",
+      "observed_at": "2026-12-25T19:09:04+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1036,7 +1046,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:27+07:00",
+      "observed_at": "2026-12-25T19:16:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1046,7 +1056,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:33+07:00",
+      "observed_at": "2026-12-25T19:16:31+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1056,7 +1066,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:35+07:00",
+      "observed_at": "2026-12-25T19:16:20+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1066,7 +1076,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:22:40+07:00",
+      "observed_at": "2026-12-25T19:16:25+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1074,9 +1084,9 @@
     "HNG": {
       "symbol": "HNG",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:40+07:00",
+      "observed_at": "2026-12-25T19:16:25+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1084,9 +1094,9 @@
     "HPG": {
       "symbol": "HPG",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:56+07:00",
+      "observed_at": "2026-12-25T19:09:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1094,9 +1104,9 @@
     "HQC": {
       "symbol": "HQC",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:46+07:00",
+      "observed_at": "2026-12-25T19:16:31+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1106,7 +1116,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:56:07+07:00",
+      "observed_at": "2026-12-25T19:09:23+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1116,7 +1126,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:24:15+07:00",
+      "observed_at": "2026-12-25T19:16:31+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1126,7 +1136,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:24:16+07:00",
+      "observed_at": "2026-12-25T19:16:38+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1134,9 +1144,9 @@
     "IDC": {
       "symbol": "IDC",
       "as_of": "2026-12-23",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:01+07:00",
+      "observed_at": "2026-12-25T19:16:42+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1146,7 +1156,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:25:45+07:00",
+      "observed_at": "2026-12-25T19:16:43+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1156,7 +1166,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:25:45+07:00",
+      "observed_at": "2026-12-25T19:16:45+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1164,9 +1174,9 @@
     "KBC": {
       "symbol": "KBC",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:06+07:00",
+      "observed_at": "2026-12-25T19:16:48+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1176,7 +1186,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:25:50+07:00",
+      "observed_at": "2026-12-25T19:16:52+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1186,7 +1196,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:37+07:00",
+      "observed_at": "2026-12-25T19:10:06+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1196,7 +1206,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:25:57+07:00",
+      "observed_at": "2026-12-25T19:16:59+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1204,9 +1214,9 @@
     "KSB": {
       "symbol": "KSB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:17+07:00",
+      "observed_at": "2026-12-25T19:16:53+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1216,7 +1226,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:26:57+07:00",
+      "observed_at": "2026-12-25T19:17:06+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1226,7 +1236,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:25+07:00",
+      "observed_at": "2026-12-25T19:16:54+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1236,7 +1246,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:30+07:00",
+      "observed_at": "2026-12-25T19:17:00+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1246,7 +1256,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:36+07:00",
+      "observed_at": "2026-12-25T19:17:05+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1254,9 +1264,9 @@
     "LTG": {
       "symbol": "LTG",
       "as_of": "2026-06-19",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:32:22+07:00",
+      "observed_at": "2026-12-25T19:17:15+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1266,7 +1276,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:06+07:00",
+      "observed_at": "2026-12-25T19:08:57+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1276,7 +1286,7 @@
       "as_of": "2026-12-23",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:27:51+07:00",
+      "observed_at": "2026-12-25T19:17:19+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1284,9 +1294,9 @@
     "MCH": {
       "symbol": "MCH",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:32:47+07:00",
+      "observed_at": "2026-12-25T19:17:21+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1296,7 +1306,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:12+07:00",
+      "observed_at": "2026-12-25T19:17:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1306,7 +1316,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:12+07:00",
+      "observed_at": "2026-12-25T19:17:20+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1316,7 +1326,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:22+07:00",
+      "observed_at": "2026-12-25T19:17:30+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1326,7 +1336,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:28+07:00",
+      "observed_at": "2026-12-25T19:17:36+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1336,7 +1346,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:01:52+07:00",
+      "observed_at": "2026-12-25T19:10:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1344,9 +1354,9 @@
     "MWG": {
       "symbol": "MWG",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:14+07:00",
+      "observed_at": "2026-12-25T19:09:43+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1356,7 +1366,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:56:13+07:00",
+      "observed_at": "2026-12-25T19:09:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1366,7 +1376,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:44+07:00",
+      "observed_at": "2026-12-25T19:10:13+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1376,7 +1386,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:28:33+07:00",
+      "observed_at": "2026-12-25T19:17:41+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1384,9 +1394,9 @@
     "NTC": {
       "symbol": "NTC",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:33:04+07:00",
+      "observed_at": "2026-12-25T19:17:31+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1396,7 +1406,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:30:14+07:00",
+      "observed_at": "2026-12-25T19:17:46+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1406,7 +1416,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:03:39+07:00",
+      "observed_at": "2026-12-25T19:10:39+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1414,9 +1424,9 @@
     "OCB": {
       "symbol": "OCB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:33:08+07:00",
+      "observed_at": "2026-12-25T19:17:37+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1426,7 +1436,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:30:10+07:00",
+      "observed_at": "2026-12-25T19:17:51+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1436,7 +1446,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:30:12+07:00",
+      "observed_at": "2026-12-25T19:17:43+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1444,9 +1454,9 @@
     "PAN": {
       "symbol": "PAN",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:33:14+07:00",
+      "observed_at": "2026-12-25T19:18:02+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1456,7 +1466,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:30:18+07:00",
+      "observed_at": "2026-12-25T19:17:57+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1464,9 +1474,9 @@
     "PDR": {
       "symbol": "PDR",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:33:19+07:00",
+      "observed_at": "2026-12-25T19:17:56+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1474,9 +1484,9 @@
     "PET": {
       "symbol": "PET",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:33:24+07:00",
+      "observed_at": "2026-12-25T19:18:07+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1486,7 +1496,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:31:44+07:00",
+      "observed_at": "2026-12-25T19:17:58+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1496,7 +1506,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:31:46+07:00",
+      "observed_at": "2026-12-25T19:18:03+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1506,7 +1516,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:31:49+07:00",
+      "observed_at": "2026-12-25T19:18:03+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1516,7 +1526,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:19+07:00",
+      "observed_at": "2026-12-25T19:09:47+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1526,7 +1536,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:31:54+07:00",
+      "observed_at": "2026-12-25T19:18:08+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1534,9 +1544,9 @@
     "POW": {
       "symbol": "POW",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:25+07:00",
+      "observed_at": "2026-12-25T19:18:13+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1544,9 +1554,9 @@
     "PSH": {
       "symbol": "PSH",
       "as_of": "2025-03-11",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:15+07:00",
+      "observed_at": "2026-12-25T19:18:19+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1554,9 +1564,9 @@
     "PTB": {
       "symbol": "PTB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:29+07:00",
+      "observed_at": "2026-12-25T19:18:24+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1566,7 +1576,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:34:41+07:00",
+      "observed_at": "2026-12-25T19:18:14+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1576,7 +1586,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:34:53+07:00",
+      "observed_at": "2026-12-25T19:18:32+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1586,7 +1596,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:23+07:00",
+      "observed_at": "2026-12-25T19:09:53+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1596,7 +1606,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:34:47+07:00",
+      "observed_at": "2026-12-25T19:18:26+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1604,9 +1614,9 @@
     "PVS": {
       "symbol": "PVS",
       "as_of": "2026-12-23",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:34+07:00",
+      "observed_at": "2026-12-25T19:09:48+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1614,9 +1624,9 @@
     "PVT": {
       "symbol": "PVT",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:40+07:00",
+      "observed_at": "2026-12-25T19:18:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1626,7 +1636,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:34:56+07:00",
+      "observed_at": "2026-12-25T19:18:28+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1634,9 +1644,9 @@
     "QNS": {
       "symbol": "QNS",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:45+07:00",
+      "observed_at": "2026-12-25T19:18:35+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1644,9 +1654,9 @@
     "QTP": {
       "symbol": "QTP",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:50+07:00",
+      "observed_at": "2026-12-25T19:18:41+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1656,7 +1666,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:36:19+07:00",
+      "observed_at": "2026-12-25T19:18:34+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1664,9 +1674,9 @@
     "SAB": {
       "symbol": "SAB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:56+07:00",
+      "observed_at": "2026-12-25T19:18:46+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1676,7 +1686,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:38:19+07:00",
+      "observed_at": "2026-12-25T19:18:39+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1684,9 +1694,9 @@
     "SCR": {
       "symbol": "SCR",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:43:27+07:00",
+      "observed_at": "2026-12-25T19:18:51+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1694,9 +1704,9 @@
     "SGP": {
       "symbol": "SGP",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:43:31+07:00",
+      "observed_at": "2026-12-25T19:18:56+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1706,7 +1716,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:39:01+07:00",
+      "observed_at": "2026-12-25T19:18:47+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1716,7 +1726,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:39:02+07:00",
+      "observed_at": "2026-12-25T19:19:06+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1726,7 +1736,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:39:09+07:00",
+      "observed_at": "2026-12-25T19:19:13+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1734,9 +1744,9 @@
     "SMC": {
       "symbol": "SMC",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:54:29+07:00",
+      "observed_at": "2026-12-25T19:10:34+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1746,7 +1756,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:27+07:00",
+      "observed_at": "2026-12-25T19:09:03+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1754,9 +1764,9 @@
     "STB": {
       "symbol": "STB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:43:56+07:00",
+      "observed_at": "2026-12-25T19:09:08+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1766,7 +1776,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:39:16+07:00",
+      "observed_at": "2026-12-25T19:19:00+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1776,7 +1786,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:39:22+07:00",
+      "observed_at": "2026-12-25T19:19:20+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1786,7 +1796,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:39:28+07:00",
+      "observed_at": "2026-12-25T19:19:27+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1794,9 +1804,9 @@
     "TCB": {
       "symbol": "TCB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:14+07:00",
+      "observed_at": "2026-12-25T19:08:53+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1806,7 +1816,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:39:35+07:00",
+      "observed_at": "2026-12-25T19:19:34+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1816,7 +1826,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:40:44+07:00",
+      "observed_at": "2026-12-25T19:19:21+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1826,7 +1836,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:40:44+07:00",
+      "observed_at": "2026-12-25T19:19:41+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1836,7 +1846,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:40:51+07:00",
+      "observed_at": "2026-12-25T19:19:47+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1846,7 +1856,7 @@
       "as_of": "2026-12-23",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:38+07:00",
+      "observed_at": "2026-12-25T19:24:27+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1856,7 +1866,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:40:48+07:00",
+      "observed_at": "2026-12-25T19:19:42+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1864,9 +1874,9 @@
     "TTF": {
       "symbol": "TTF",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:00+07:00",
+      "observed_at": "2026-12-25T19:19:45+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1876,7 +1886,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:40:53+07:00",
+      "observed_at": "2026-12-25T19:21:14+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1884,9 +1894,9 @@
     "TVS": {
       "symbol": "TVS",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:06+07:00",
+      "observed_at": "2026-12-25T19:21:09+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1894,9 +1904,9 @@
     "VCB": {
       "symbol": "VCB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:10+07:00",
+      "observed_at": "2026-12-25T19:08:49+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1906,7 +1916,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:42:16+07:00",
+      "observed_at": "2026-12-25T19:21:09+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1916,7 +1926,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:56:02+07:00",
+      "observed_at": "2026-12-25T19:09:18+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1926,7 +1936,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:42:17+07:00",
+      "observed_at": "2026-12-25T19:21:11+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1936,7 +1946,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:42:21+07:00",
+      "observed_at": "2026-12-25T19:21:19+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1946,7 +1956,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:42:26+07:00",
+      "observed_at": "2026-12-25T19:21:23+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1956,7 +1966,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:42:32+07:00",
+      "observed_at": "2026-12-25T19:21:17+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1964,9 +1974,9 @@
     "VGS": {
       "symbol": "VGS",
       "as_of": "2026-12-23",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:11+07:00",
+      "observed_at": "2026-12-25T19:21:18+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1974,9 +1984,9 @@
     "VGT": {
       "symbol": "VGT",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:16+07:00",
+      "observed_at": "2026-12-25T19:21:23+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1986,7 +1996,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:43:28+07:00",
+      "observed_at": "2026-12-25T19:21:23+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -1994,9 +2004,9 @@
     "VHM": {
       "symbol": "VHM",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:21+07:00",
+      "observed_at": "2026-12-25T19:09:34+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2004,9 +2014,9 @@
     "VIB": {
       "symbol": "VIB",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:49:06+07:00",
+      "observed_at": "2026-12-25T19:21:28+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2014,9 +2024,9 @@
     "VIC": {
       "symbol": "VIC",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:49:11+07:00",
+      "observed_at": "2026-12-25T19:09:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2026,7 +2036,7 @@
       "as_of": "2026-12-23",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:23+07:00",
+      "observed_at": "2026-12-25T19:21:29+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2036,7 +2046,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:44:25+07:00",
+      "observed_at": "2026-12-25T19:21:32+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2044,9 +2054,9 @@
     "VIX": {
       "symbol": "VIX",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:49:23+07:00",
+      "observed_at": "2026-12-25T19:09:19+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2056,7 +2066,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:45:33+07:00",
+      "observed_at": "2026-12-25T19:21:42+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2064,9 +2074,9 @@
     "VND": {
       "symbol": "VND",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:49:28+07:00",
+      "observed_at": "2026-12-25T19:09:14+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2076,7 +2086,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:53:59+07:00",
+      "observed_at": "2026-12-25T19:08:48+07:00",
       "price_unit": "index_points",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2086,7 +2096,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:00:50+07:00",
+      "observed_at": "2026-12-25T19:10:20+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2096,7 +2106,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:47:11+07:00",
+      "observed_at": "2026-12-25T19:21:37+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2106,7 +2116,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T17:54:20+07:00",
+      "observed_at": "2026-12-25T19:08:58+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2116,7 +2126,7 @@
       "as_of": "2026-12-25",
       "data_source": "KBS",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:47:06+07:00",
+      "observed_at": "2026-12-25T19:21:48+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2124,9 +2134,9 @@
     "VRE": {
       "symbol": "VRE",
       "as_of": "2026-12-25",
-      "data_source": "KBS",
+      "data_source": "VCI",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:49:33+07:00",
+      "observed_at": "2026-12-25T19:09:38+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2136,7 +2146,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:47:08+07:00",
+      "observed_at": "2026-12-25T19:21:39+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
@@ -2146,7 +2156,7 @@
       "as_of": "2026-12-25",
       "data_source": "DNSE",
       "cache_status": "live",
-      "observed_at": "2026-12-25T18:47:13+07:00",
+      "observed_at": "2026-12-25T19:21:45+07:00",
       "price_unit": "thousand_vnd",
       "unit_scale_applied": 1.0,
       "unit_repaired_from_cache": false
