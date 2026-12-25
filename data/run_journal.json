@@ -2,33 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261214133142-53c34bd4",
-      "mode": "afternoon_split",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-12-14T13:31:42+07:00",
-      "updated_at": "2026-12-14T13:31:42+07:00"
-    },
-    {
-      "run_id": "20261214133142-53c34bd4",
-      "mode": "afternoon_split",
-      "status": "success",
-      "finished_at": "2026-12-14T14:07:44+07:00",
-      "success_count": 227,
-      "failed_count": 1,
-      "failed_symbols": [
-        "VXP"
-      ],
-      "elapsed_sec": 2161.6,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 2122.67,
-        "metrics_sec": 28.75,
-        "save_sec": 0.47
-      },
-      "updated_at": "2026-12-14T14:07:44+07:00"
-    },
-    {
       "run_id": "20261214150606-3e2e839b",
       "mode": "eod",
       "trigger": "workflow_dispatch",
@@ -1432,7 +1405,36 @@
         "save_sec": 0.45
       },
       "updated_at": "2026-12-24T18:18:39+07:00"
+    },
+    {
+      "run_id": "20261225103144-d0755073",
+      "mode": "morning_broad",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-25T10:31:44+07:00",
+      "updated_at": "2026-12-25T10:31:44+07:00"
+    },
+    {
+      "run_id": "20261225103144-d0755073",
+      "mode": "morning_broad",
+      "status": "success",
+      "finished_at": "2026-12-25T10:45:24+07:00",
+      "success_count": 209,
+      "failed_count": 3,
+      "failed_symbols": [
+        "BWA",
+        "CCP",
+        "CCV"
+      ],
+      "elapsed_sec": 818.9,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 788.28,
+        "metrics_sec": 22.61,
+        "save_sec": 0.43
+      },
+      "updated_at": "2026-12-25T10:45:24+07:00"
     }
   ],
-  "last_updated": "2026-12-24T18:18:39+07:00"
+  "last_updated": "2026-12-25T10:45:24+07:00"
 }
