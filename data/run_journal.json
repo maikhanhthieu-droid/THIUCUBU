@@ -2,65 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261215112838-c108f04e",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-12-15T11:28:38+07:00",
-      "updated_at": "2026-12-15T11:28:38+07:00"
-    },
-    {
-      "run_id": "20261215112838-c108f04e",
-      "mode": "morning_broad",
-      "status": "success",
-      "finished_at": "2026-12-15T11:47:52+07:00",
-      "success_count": 5,
-      "failed_count": 33,
-      "failed_symbols": [
-        "ACB",
-        "BSR",
-        "DCM",
-        "DGC",
-        "DIG",
-        "DPM",
-        "FPT",
-        "FRT",
-        "GAS",
-        "GMD",
-        "HDB",
-        "HPG",
-        "HSG",
-        "KDH",
-        "MBB",
-        "MSN",
-        "MWG",
-        "NKG",
-        "NLG",
-        "PNJ",
-        "PVD",
-        "PVS",
-        "SSI",
-        "STB",
-        "TCB",
-        "VCI",
-        "VHM",
-        "VIC",
-        "VIX",
-        "VND",
-        "VNM",
-        "VPB",
-        "VRE"
-      ],
-      "elapsed_sec": 1153.4,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 1145.33,
-        "metrics_sec": 5.54,
-        "save_sec": 0.03
-      },
-      "updated_at": "2026-12-15T11:47:52+07:00"
-    },
-    {
       "run_id": "20261215115919-bfb4d8dc",
       "mode": "auto",
       "trigger": "schedule",
@@ -1472,7 +1413,27 @@
         "save_sec": 0.51
       },
       "updated_at": "2026-12-25T19:25:09+07:00"
+    },
+    {
+      "run_id": "20261226143837-b18f422b",
+      "mode": "weekend_full",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-26T14:38:37+07:00",
+      "updated_at": "2026-12-26T14:38:37+07:00"
+    },
+    {
+      "run_id": "20261226143837-b18f422b",
+      "mode": "weekend_full",
+      "status": "success",
+      "finished_at": "2026-12-26T15:01:50+07:00",
+      "success_count": 194,
+      "failed_count": 0,
+      "failed_symbols": [],
+      "elapsed_sec": 1393.9,
+      "telegram_sent": true,
+      "updated_at": "2026-12-26T15:01:50+07:00"
     }
   ],
-  "last_updated": "2026-12-25T19:25:09+07:00"
+  "last_updated": "2026-12-26T15:01:50+07:00"
 }
