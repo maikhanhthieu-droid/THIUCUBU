@@ -2,31 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261215115919-bfb4d8dc",
-      "mode": "auto",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-12-15T11:59:19+07:00",
-      "updated_at": "2026-12-15T11:59:19+07:00"
-    },
-    {
-      "run_id": "20261215115919-bfb4d8dc",
-      "mode": "morning_broad",
-      "status": "success",
-      "finished_at": "2026-12-15T12:02:00+07:00",
-      "success_count": 38,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 160.1,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 148.26,
-        "metrics_sec": 7.39,
-        "save_sec": 0.11
-      },
-      "updated_at": "2026-12-15T12:02:00+07:00"
-    },
-    {
       "run_id": "20261215122530-d0ba4867",
       "mode": "auto",
       "trigger": "schedule",
@@ -1433,7 +1408,27 @@
       "elapsed_sec": 1393.9,
       "telegram_sent": true,
       "updated_at": "2026-12-26T15:01:50+07:00"
+    },
+    {
+      "run_id": "20261226212414-1d9ee70a",
+      "mode": "weekend_full",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-26T21:24:14+07:00",
+      "updated_at": "2026-12-26T21:24:14+07:00"
+    },
+    {
+      "run_id": "20261226212414-1d9ee70a",
+      "mode": "weekend_full",
+      "status": "success",
+      "finished_at": "2026-12-26T21:31:16+07:00",
+      "success_count": 194,
+      "failed_count": 0,
+      "failed_symbols": [],
+      "elapsed_sec": 422.8,
+      "telegram_sent": true,
+      "updated_at": "2026-12-26T21:31:16+07:00"
     }
   ],
-  "last_updated": "2026-12-26T15:01:50+07:00"
+  "last_updated": "2026-12-26T21:31:16+07:00"
 }
