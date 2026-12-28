@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-28T11:14:19+07:00",
-  "last_mode": "morning_broad",
+  "updated_at": "2026-12-28T14:05:48+07:00",
+  "last_mode": "afternoon_split",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -37,17 +37,19 @@
         "DNSE"
       ],
       "reasons": [
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
         "portfolio_or_note"
       ],
       "attention_score": 145,
       "win_score": 0,
       "advanced_score": 0,
-      "market_state": "NO_DATA",
-      "breakout_state": "NO_DATA",
-      "last_price": null,
-      "as_of": null,
+      "market_state": "CAUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 8.39,
+      "as_of": "2026-12-28",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-28T11:14:19+07:00",
+      "last_evaluated_at": "2026-12-28T14:05:48+07:00",
       "consecutive_misses": 0
     },
     {
@@ -60,8 +62,7 @@
         "DNSE"
       ],
       "reasons": [
-        "portfolio_or_note",
-        "state_transition"
+        "portfolio_or_note"
       ],
       "attention_score": 145,
       "win_score": 0,
@@ -71,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-28T11:14:19+07:00",
+      "last_evaluated_at": "2026-12-28T14:05:48+07:00",
       "consecutive_misses": 0
     },
     {
@@ -1732,6 +1733,7 @@
       "DXV",
       "ECI",
       "ELC",
+      "EME",
       "EVF",
       "EVG",
       "FCM",
@@ -2048,14 +2050,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1232,
+    "standard_count": 1233,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
       "VCI": 388,
       "KBS": 406,
-      "DNSE": 438
+      "DNSE": 439
     },
-    "evaluated_symbols": 103,
+    "evaluated_symbols": 168,
     "demote_after_scans": 3
   }
 }
