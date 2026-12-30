@@ -2,36 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261217150559-116f2efc",
-      "mode": "eod",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-12-17T15:05:59+07:00",
-      "updated_at": "2026-12-17T15:05:59+07:00"
-    },
-    {
-      "run_id": "20261217150559-116f2efc",
-      "mode": "eod",
-      "status": "success",
-      "finished_at": "2026-12-17T15:28:10+07:00",
-      "success_count": 208,
-      "failed_count": 4,
-      "failed_symbols": [
-        "KAI",
-        "KHX",
-        "LCD",
-        "LDW"
-      ],
-      "elapsed_sec": 1331.0,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 1293.98,
-        "metrics_sec": 25.56,
-        "save_sec": 0.45
-      },
-      "updated_at": "2026-12-17T15:28:10+07:00"
-    },
-    {
       "run_id": "20261217174117-f275904b",
       "mode": "auto",
       "trigger": "schedule",
@@ -1478,7 +1448,40 @@
         "save_sec": 0.48
       },
       "updated_at": "2026-12-29T21:14:31+07:00"
+    },
+    {
+      "run_id": "20261230103144-18587b48",
+      "mode": "morning_broad",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-30T10:31:44+07:00",
+      "updated_at": "2026-12-30T10:31:44+07:00"
+    },
+    {
+      "run_id": "20261230103144-18587b48",
+      "mode": "morning_broad",
+      "status": "success",
+      "finished_at": "2026-12-30T11:00:32+07:00",
+      "success_count": 205,
+      "failed_count": 7,
+      "failed_symbols": [
+        "MEF",
+        "MES",
+        "MLC",
+        "MND",
+        "MPY",
+        "MQB",
+        "MTB"
+      ],
+      "elapsed_sec": 1727.3,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1695.69,
+        "metrics_sec": 22.18,
+        "save_sec": 0.4
+      },
+      "updated_at": "2026-12-30T11:00:32+07:00"
     }
   ],
-  "last_updated": "2026-12-29T21:14:31+07:00"
+  "last_updated": "2026-12-30T11:00:32+07:00"
 }

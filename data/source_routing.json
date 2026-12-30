@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-29T21:14:22+07:00",
-  "last_mode": "eod",
+  "updated_at": "2026-12-30T11:00:22+07:00",
+  "last_mode": "morning_broad",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -46,10 +46,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 8.8,
-      "as_of": "2026-12-29",
+      "last_price": 8.73,
+      "as_of": "2026-12-30",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-29T21:14:22+07:00",
+      "last_evaluated_at": "2026-12-30T11:00:22+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-29T21:14:22+07:00",
+      "last_evaluated_at": "2026-12-30T11:00:22+07:00",
       "consecutive_misses": 0
     },
     {
@@ -650,14 +650,14 @@
         "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
-      "win_score": 0,
+      "win_score": 1,
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 15.3,
-      "as_of": "2026-12-29",
+      "last_price": 15.2,
+      "as_of": "2026-12-30",
       "first_promoted_at": "2026-12-18T10:50:58+07:00",
-      "last_evaluated_at": "2026-12-29T21:14:22+07:00",
+      "last_evaluated_at": "2026-12-30T11:00:22+07:00",
       "consecutive_misses": 0
     },
     {
@@ -800,10 +800,10 @@
       "advanced_score": 0,
       "market_state": "DISTRIBUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 26.45,
-      "as_of": "2026-12-29",
+      "last_price": 28.3,
+      "as_of": "2026-12-30",
       "first_promoted_at": "2026-12-28T15:29:21+07:00",
-      "last_evaluated_at": "2026-12-29T21:14:22+07:00",
+      "last_evaluated_at": "2026-12-30T11:00:22+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -2057,7 +2057,7 @@
       "KBS": 406,
       "DNSE": 439
     },
-    "evaluated_symbols": 206,
+    "evaluated_symbols": 204,
     "demote_after_scans": 3
   }
 }
