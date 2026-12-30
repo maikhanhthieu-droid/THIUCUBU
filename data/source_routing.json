@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-30T14:06:45+07:00",
-  "last_mode": "afternoon_split",
+  "updated_at": "2026-12-30T15:28:56+07:00",
+  "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -46,10 +46,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 8.75,
+      "last_price": 8.9,
       "as_of": "2026-12-30",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-30T14:06:45+07:00",
+      "last_evaluated_at": "2026-12-30T15:28:56+07:00",
       "consecutive_misses": 0
     },
     {
@@ -72,7 +72,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-30T14:06:45+07:00",
+      "last_evaluated_at": "2026-12-30T15:28:56+07:00",
       "consecutive_misses": 0
     },
     {
@@ -232,18 +232,17 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
       "win_score": 26,
-      "advanced_score": 29,
+      "advanced_score": 19,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
       "last_price": 55.0,
       "as_of": "2026-12-30",
       "first_promoted_at": "2026-12-30T14:06:45+07:00",
-      "last_evaluated_at": "2026-12-30T14:06:45+07:00",
+      "last_evaluated_at": "2026-12-30T15:28:56+07:00",
       "consecutive_misses": 0
     },
     {
@@ -679,10 +678,10 @@
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 15.3,
+      "last_price": 15.5,
       "as_of": "2026-12-30",
       "first_promoted_at": "2026-12-18T10:50:58+07:00",
-      "last_evaluated_at": "2026-12-30T14:06:45+07:00",
+      "last_evaluated_at": "2026-12-30T15:28:56+07:00",
       "consecutive_misses": 0
     },
     {
@@ -1446,6 +1445,7 @@
       "NST",
       "NT2",
       "NTL",
+      "NVP",
       "NXT",
       "ODE",
       "OIL",
@@ -2051,14 +2051,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1233,
+    "standard_count": 1234,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
       "VCI": 388,
-      "KBS": 406,
+      "KBS": 407,
       "DNSE": 439
     },
-    "evaluated_symbols": 213,
+    "evaluated_symbols": 205,
     "demote_after_scans": 3
   }
 }
