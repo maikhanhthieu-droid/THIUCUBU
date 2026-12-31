@@ -1,7 +1,7 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-31T14:17:07+07:00",
-  "last_mode": "afternoon_split",
+  "updated_at": "2026-12-31T15:24:03+07:00",
+  "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
     "demote_after_scans": 3,
@@ -37,17 +37,20 @@
         "DNSE"
       ],
       "reasons": [
-        "portfolio_or_note"
+        "failed_break",
+        "breakout:FAILED_BREAK_CONFIRMED",
+        "portfolio_or_note",
+        "state_transition"
       ],
       "attention_score": 145,
       "win_score": 0,
       "advanced_score": 0,
-      "market_state": "NO_DATA",
-      "breakout_state": "NO_DATA",
-      "last_price": null,
-      "as_of": null,
+      "market_state": "DISTRIBUTION",
+      "breakout_state": "FAILED_BREAK_CONFIRMED",
+      "last_price": 8.3,
+      "as_of": "2026-12-31",
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-31T14:17:07+07:00",
+      "last_evaluated_at": "2026-12-31T15:24:03+07:00",
       "consecutive_misses": 0
     },
     {
@@ -70,7 +73,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-31T14:17:07+07:00",
+      "last_evaluated_at": "2026-12-31T15:24:03+07:00",
       "consecutive_misses": 0
     },
     {
@@ -645,18 +648,17 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
       "win_score": 0,
       "advanced_score": 0,
       "market_state": "CAUTION",
       "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 15.4,
+      "last_price": 15.2,
       "as_of": "2026-12-31",
       "first_promoted_at": "2026-12-18T10:50:58+07:00",
-      "last_evaluated_at": "2026-12-31T10:54:37+07:00",
+      "last_evaluated_at": "2026-12-31T15:24:03+07:00",
       "consecutive_misses": 0
     },
     {
@@ -792,8 +794,7 @@
       ],
       "reasons": [
         "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "state_transition"
+        "breakout:FAILED_BREAK_CONFIRMED"
       ],
       "attention_score": 134,
       "win_score": 1,
@@ -803,7 +804,7 @@
       "last_price": 30.25,
       "as_of": "2026-12-31",
       "first_promoted_at": "2026-12-31T10:54:37+07:00",
-      "last_evaluated_at": "2026-12-31T10:54:37+07:00",
+      "last_evaluated_at": "2026-12-31T15:24:03+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -1924,6 +1925,7 @@
       "QHD",
       "QHW",
       "QNC",
+      "RCC",
       "RCL",
       "RYG",
       "SBA",
@@ -2053,14 +2055,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1236,
+    "standard_count": 1237,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
       "VCI": 388,
       "KBS": 407,
-      "DNSE": 441
+      "DNSE": 442
     },
-    "evaluated_symbols": 4,
+    "evaluated_symbols": 207,
     "demote_after_scans": 3
   }
 }
