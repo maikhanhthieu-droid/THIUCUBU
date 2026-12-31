@@ -2,26 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261219134558-dccdf85f",
-      "mode": "weekend_full",
-      "trigger": "schedule",
-      "status": "started",
-      "started_at": "2026-12-19T13:45:58+07:00",
-      "updated_at": "2026-12-19T13:45:58+07:00"
-    },
-    {
-      "run_id": "20261219134558-dccdf85f",
-      "mode": "weekend_full",
-      "status": "success",
-      "finished_at": "2026-12-19T14:11:06+07:00",
-      "success_count": 195,
-      "failed_count": 0,
-      "failed_symbols": [],
-      "elapsed_sec": 1508.4,
-      "telegram_sent": true,
-      "updated_at": "2026-12-19T14:11:06+07:00"
-    },
-    {
       "run_id": "20261219203005-fb50993b",
       "mode": "weekend_full",
       "trigger": "schedule",
@@ -1446,7 +1426,83 @@
         "save_sec": 0.43
       },
       "updated_at": "2026-12-31T15:24:11+07:00"
+    },
+    {
+      "run_id": "20261231182015-217f2502",
+      "mode": "auto",
+      "trigger": "schedule",
+      "status": "started",
+      "started_at": "2026-12-31T18:20:15+07:00",
+      "updated_at": "2026-12-31T18:20:15+07:00"
+    },
+    {
+      "run_id": "20261231182015-217f2502",
+      "mode": "eod",
+      "status": "success",
+      "finished_at": "2026-12-31T20:29:17+07:00",
+      "success_count": 54,
+      "failed_count": 160,
+      "failed_symbols": [
+        "AAA",
+        "ACB",
+        "AGR",
+        "ANV",
+        "ASM",
+        "BAF",
+        "BCC",
+        "BCM",
+        "BFC",
+        "BID",
+        "BMI",
+        "BMP",
+        "BSI",
+        "BSR",
+        "BVH",
+        "BVS",
+        "C4G",
+        "CEO",
+        "CII",
+        "CMG",
+        "CMX",
+        "CRE",
+        "CSM",
+        "CTR",
+        "D2D",
+        "DCM",
+        "DGC",
+        "DHA",
+        "DIG",
+        "DPG",
+        "DPM",
+        "DPR",
+        "DRC",
+        "DXG",
+        "DXS",
+        "EIB",
+        "FCN",
+        "FOX",
+        "FPT",
+        "FRT",
+        "FTS",
+        "G36",
+        "GEG",
+        "GIL",
+        "GMD",
+        "GVR",
+        "HAH",
+        "HBC",
+        "HDB",
+        "HHV"
+      ],
+      "elapsed_sec": 7741.6,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 7726.35,
+        "metrics_sec": 10.27,
+        "save_sec": 0.15
+      },
+      "updated_at": "2026-12-31T20:29:17+07:00"
     }
   ],
-  "last_updated": "2026-12-31T15:24:11+07:00"
+  "last_updated": "2026-12-31T20:29:17+07:00"
 }

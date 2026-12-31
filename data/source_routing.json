@@ -1,6 +1,6 @@
 {
   "schema_version": "thieucubu.source_routing.v1",
-  "updated_at": "2026-12-31T15:24:03+07:00",
+  "updated_at": "2026-12-31T20:29:12+07:00",
   "last_mode": "eod",
   "policy": {
     "priority_limit": 32,
@@ -37,20 +37,17 @@
         "DNSE"
       ],
       "reasons": [
-        "failed_break",
-        "breakout:FAILED_BREAK_CONFIRMED",
-        "portfolio_or_note",
-        "state_transition"
+        "portfolio_or_note"
       ],
       "attention_score": 145,
       "win_score": 0,
       "advanced_score": 0,
-      "market_state": "DISTRIBUTION",
-      "breakout_state": "FAILED_BREAK_CONFIRMED",
-      "last_price": 8.3,
-      "as_of": "2026-12-31",
+      "market_state": "NO_DATA",
+      "breakout_state": "NO_DATA",
+      "last_price": null,
+      "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-31T15:24:03+07:00",
+      "last_evaluated_at": "2026-12-31T20:29:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -73,7 +70,7 @@
       "last_price": null,
       "as_of": null,
       "first_promoted_at": "2026-08-21T19:47:12+07:00",
-      "last_evaluated_at": "2026-12-31T15:24:03+07:00",
+      "last_evaluated_at": "2026-12-31T20:29:12+07:00",
       "consecutive_misses": 0
     },
     {
@@ -804,7 +801,7 @@
       "last_price": 30.25,
       "as_of": "2026-12-31",
       "first_promoted_at": "2026-12-31T10:54:37+07:00",
-      "last_evaluated_at": "2026-12-31T15:24:03+07:00",
+      "last_evaluated_at": "2026-12-31T20:29:12+07:00",
       "consecutive_misses": 0
     }
   ],
@@ -1939,6 +1936,7 @@
       "SDD",
       "SDP",
       "SDY",
+      "SEB",
       "SGB",
       "SGN",
       "SGT",
@@ -2055,14 +2053,14 @@
   },
   "meta": {
     "priority_count": 32,
-    "standard_count": 1237,
+    "standard_count": 1238,
     "description": "Mã cần chú ý dùng FiinQuant trước. Mã thường được cân tải qua VCI/KBS/DNSE và không tiêu hạn mức 33 mã của FiinQuant.",
     "standard_counts_by_source": {
       "VCI": 388,
       "KBS": 407,
-      "DNSE": 442
+      "DNSE": 443
     },
-    "evaluated_symbols": 207,
+    "evaluated_symbols": 54,
     "demote_after_scans": 3
   }
 }
