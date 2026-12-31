@@ -2,69 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261218133145-1ef27c9c",
-      "mode": "afternoon_split",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-12-18T13:31:45+07:00",
-      "updated_at": "2026-12-18T13:31:45+07:00"
-    },
-    {
-      "run_id": "20261218133145-1ef27c9c",
-      "mode": "afternoon_split",
-      "status": "success",
-      "finished_at": "2026-12-18T14:13:57+07:00",
-      "success_count": 59,
-      "failed_count": 37,
-      "failed_symbols": [
-        "BFC",
-        "DHA",
-        "FPT",
-        "GMD",
-        "HDB",
-        "HPG",
-        "IDC",
-        "KBC",
-        "KHW",
-        "MDG",
-        "NQB",
-        "NSG",
-        "NSH",
-        "NSS",
-        "NTF",
-        "NTP",
-        "NTT",
-        "NTW",
-        "NVP",
-        "NVT",
-        "NWT",
-        "NXT",
-        "OCH",
-        "PET",
-        "PTB",
-        "PVS",
-        "QNS",
-        "SMC",
-        "STB",
-        "TRS",
-        "TST",
-        "VGS",
-        "VHM",
-        "VIC",
-        "VIX",
-        "VND",
-        "VRE"
-      ],
-      "elapsed_sec": 2531.1,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 2514.36,
-        "metrics_sec": 7.9,
-        "save_sec": 0.09
-      },
-      "updated_at": "2026-12-18T14:13:57+07:00"
-    },
-    {
       "run_id": "20261218150605-83111ddd",
       "mode": "eod",
       "trigger": "workflow_dispatch",
@@ -1430,7 +1367,36 @@
         "save_sec": 0.5
       },
       "updated_at": "2026-12-30T18:50:39+07:00"
+    },
+    {
+      "run_id": "20261231103150-9e274b47",
+      "mode": "morning_broad",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2026-12-31T10:31:50+07:00",
+      "updated_at": "2026-12-31T10:31:50+07:00"
+    },
+    {
+      "run_id": "20261231103150-9e274b47",
+      "mode": "morning_broad",
+      "status": "success",
+      "finished_at": "2026-12-31T10:54:48+07:00",
+      "success_count": 209,
+      "failed_count": 3,
+      "failed_symbols": [
+        "PLE",
+        "POB",
+        "PQN"
+      ],
+      "elapsed_sec": 1377.5,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1342.92,
+        "metrics_sec": 24.13,
+        "save_sec": 0.44
+      },
+      "updated_at": "2026-12-31T10:54:48+07:00"
     }
   ],
-  "last_updated": "2026-12-30T18:50:39+07:00"
+  "last_updated": "2026-12-31T10:54:48+07:00"
 }
