@@ -2,35 +2,6 @@
   "version": 1,
   "runs": [
     {
-      "run_id": "20261221133148-88366ace",
-      "mode": "afternoon_split",
-      "trigger": "workflow_dispatch",
-      "status": "started",
-      "started_at": "2026-12-21T13:31:48+07:00",
-      "updated_at": "2026-12-21T13:31:48+07:00"
-    },
-    {
-      "run_id": "20261221133148-88366ace",
-      "mode": "afternoon_split",
-      "status": "success",
-      "finished_at": "2026-12-21T14:05:14+07:00",
-      "success_count": 226,
-      "failed_count": 3,
-      "failed_symbols": [
-        "QNU",
-        "RAT",
-        "SAL"
-      ],
-      "elapsed_sec": 2005.5,
-      "telegram_sent": true,
-      "stage_timings": {
-        "scan_sec": 1963.87,
-        "metrics_sec": 31.31,
-        "save_sec": 0.52
-      },
-      "updated_at": "2026-12-21T14:05:14+07:00"
-    },
-    {
       "run_id": "20261221150607-95ae9929",
       "mode": "eod",
       "trigger": "workflow_dispatch",
@@ -1510,7 +1481,37 @@
         "save_sec": 0.45
       },
       "updated_at": "2027-01-01T14:06:28+07:00"
+    },
+    {
+      "run_id": "20270101150557-e891c623",
+      "mode": "eod",
+      "trigger": "workflow_dispatch",
+      "status": "started",
+      "started_at": "2027-01-01T15:05:57+07:00",
+      "updated_at": "2027-01-01T15:05:57+07:00"
+    },
+    {
+      "run_id": "20270101150557-e891c623",
+      "mode": "eod",
+      "status": "success",
+      "finished_at": "2027-01-01T15:29:14+07:00",
+      "success_count": 208,
+      "failed_count": 4,
+      "failed_symbols": [
+        "TAW",
+        "TBW",
+        "TCJ",
+        "TCK"
+      ],
+      "elapsed_sec": 1396.7,
+      "telegram_sent": true,
+      "stage_timings": {
+        "scan_sec": 1366.64,
+        "metrics_sec": 22.13,
+        "save_sec": 0.37
+      },
+      "updated_at": "2027-01-01T15:29:14+07:00"
     }
   ],
-  "last_updated": "2027-01-01T14:06:28+07:00"
+  "last_updated": "2027-01-01T15:29:14+07:00"
 }
